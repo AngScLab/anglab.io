@@ -1,4 +1,5 @@
 # Main menu, in display order.
+# For a link to another website, add "external: true" so it opens in a new browser tab.
 - title: Home
   url: /
 - title: Projects
@@ -13,5 +14,8 @@
   url: /glimpse/
 - title: Resources
   url: /resources/
+- title: BioAtlas
+  url: https://bioatlas.io/
+  external: true
 - title: Contact
   url: /contact/

@@ -12,7 +12,11 @@
           {%- assign current = false -%}
           {%- if item.url == "/" and page.url == "/" -%}{%- assign current = true -%}{%- endif -%}
           {%- if item.url != "/" and page.url contains item.url -%}{%- assign current = true -%}{%- endif -%}
+          {%- if item.external %}
+          <li><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+          {%- else %}
           <li><a href="{{ item.url | relative_url }}"{% if current %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+          {%- endif %}
         {%- endfor -%}
       </ul>
     </nav>
