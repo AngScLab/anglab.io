@@ -108,6 +108,7 @@ address { font-style: normal; }
 .social-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.5vw, 28px); }
 .social-card { display: block; text-decoration: none; }
 .social-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--bg-soft); }
+.social-card-logo img { object-fit: contain; background: var(--paper); padding: 8%; }
 .social-card span { display: block; font-family: var(--serif); font-size: 1.15rem; margin-top: 12px; }
 @media (max-width: 640px) {
   .focus-grid { grid-template-columns: 1fr; }
@@ -124,7 +125,7 @@ address { font-style: normal; }
 .card-body { display: block; padding: 18px 20px 22px; }
 .card-title { display: block; font-family: var(--serif); font-size: 1.25rem; line-height: 1.3; margin-bottom: 6px; }
 .card-text { display: block; color: var(--muted); font-size: 0.95rem; }
-.card-grid-projects .card-img { aspect-ratio: 1; background: #fff; }
+.card-grid-projects .card-img { background: #fff; }
 
 /* Funding */
 .funding { margin-top: clamp(40px, 6vw, 72px); padding-top: clamp(24px, 4vw, 40px); border-top: 1px solid var(--line); }
@@ -152,8 +153,9 @@ address { font-style: normal; }
 .pub-year h2 { font-size: 1.5rem; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .pub { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 22px; align-items: start; padding: 18px 0; }
 .pub + .pub { border-top: 1px dashed var(--line); }
-.pub-thumb { display: block; aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden; background: var(--paper); }
-.pub-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.pub-thumb { display: block; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--paper); }
+.pub-thumb { background: #fff; }
+.pub-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .pub-topic { font-family: var(--serif); font-size: 1.05rem; margin-bottom: 4px; }
 .pub-cite { margin: 0; font-size: 0.97rem; }
 .pub-cite a { text-decoration-color: var(--line); }
@@ -164,7 +166,7 @@ address { font-style: normal; }
 .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: clamp(28px, 4vw, 48px) clamp(20px, 3vw, 36px); margin-bottom: clamp(40px, 6vw, 72px); }
 .person { text-align: center; }
 .person-photo { width: 170px; aspect-ratio: 1; margin: 0 auto 16px; border-radius: 50%; overflow: hidden; background: var(--bg-soft); display: flex; align-items: center; justify-content: center; }
-.person-photo img { width: 100%; height: 100%; object-fit: cover; }
+.person-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
 .initials { font-family: var(--serif); font-size: 2.6rem; color: var(--muted); letter-spacing: 0.02em; }
 .person-name { font-size: 1.25rem; margin-bottom: 8px; }
 .person-roles li { font-size: 0.93rem; line-height: 1.5; }
@@ -201,9 +203,10 @@ address { font-style: normal; }
 /* Resources */
 .resource { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(20px, 4vw, 48px); padding: clamp(24px, 4vw, 40px) 0; border-top: 1px solid var(--line); }
 .resource:last-child { margin-bottom: clamp(40px, 6vw, 72px); }
-.resource-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.resource-images a { display: block; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: var(--paper); }
-.resource-images img { width: 100%; height: 100%; object-fit: cover; }
+.resource-images { columns: 2; column-gap: 12px; }
+.resource-images li { break-inside: avoid; margin-bottom: 12px; }
+.resource-images a { display: block; border-radius: 4px; overflow: hidden; background: var(--paper); }
+.resource-images img { width: 100%; height: auto; }
 .downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border: 1px solid var(--ink); border-radius: 999px; text-decoration: none; font-size: 0.95rem; background: transparent; }
 .btn:hover { background: var(--ink); color: var(--bg); }

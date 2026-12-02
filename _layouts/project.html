@@ -4,7 +4,7 @@ layout: default
 <article class="project">
   <header class="hero">
     {%- if page.hero %}
-    <img class="hero-img" src="{{ page.hero | relative_url }}" alt="" fetchpriority="high">
+    <img class="hero-img" src="{{ page.hero | relative_url }}" alt="" fetchpriority="high"{% if page.hero_position %} style="object-position: {{ page.hero_position }}"{% endif %}>
     {%- endif %}
     <div class="hero-text wrap">
       <p class="hero-crumb"><a href="{{ '/projects/' | relative_url }}">Projects</a></p>

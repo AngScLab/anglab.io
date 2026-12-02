@@ -3,6 +3,8 @@
 # roles: one line each
 # bio: optional; Markdown is allowed
 # now: (alumni only) current position
+# photo_position: optional, which part of the photo stays in the circle,
+#   as "left-right% top-bottom%" (default 50% 25%, which keeps faces in view)
 
 current:
   - name: Khai C. Ang, Ph.D.

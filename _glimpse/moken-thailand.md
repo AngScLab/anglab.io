@@ -3,6 +3,7 @@ title: "Moken, Thailand"
 order: 9
 folder: moken-thailand
 cover: ranong-097.jpeg
+cover_position: 50% 25%
 redirect_from:
   - /glimpse/moken-thailand-9mh76
 photos:

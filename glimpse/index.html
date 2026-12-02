@@ -9,7 +9,7 @@ intro: Fieldwork, workshops, and everyday moments from the lab.
     {%- assign cover = '/assets/img/glimpse/' | append: g.folder | append: '/' | append: g.cover %}
     <li>
       <a class="card card-photo" href="{{ g.url | relative_url }}">
-        <span class="card-img"><img src="{{ cover | relative_url }}" alt="" loading="lazy"></span>
+        <span class="card-img"><img src="{{ cover | relative_url }}" alt="" loading="lazy"{% if g.cover_position %} style="object-position: {{ g.cover_position }}"{% endif %}></span>
         <span class="card-body">
           <span class="card-title">{{ g.title }}</span>
           <span class="card-text">{{ g.photos.size }} photos</span>

@@ -17,7 +17,7 @@ redirect_from:
     {%- for c in site.data.collaborators %}
     <li>
       <a class="card" href="{{ c.url }}">
-        <span class="card-img"><img src="{{ '/assets/img/collaborators/' | append: c.image | relative_url }}" alt="" loading="lazy"></span>
+        <span class="card-img"><img src="{{ '/assets/img/collaborators/' | append: c.image | relative_url }}" alt="" loading="lazy"{% if c.image_position %} style="object-position: {{ c.image_position }}"{% endif %}></span>
         <span class="card-body">
           <span class="card-title">{{ c.name }}</span>
           <span class="card-text">{% if c.pi %}{{ c.pi }}<br>{% endif %}{{ c.institution }}</span>

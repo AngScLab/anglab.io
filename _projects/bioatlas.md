@@ -6,7 +6,10 @@ summary: >-
   Whole-organism micro-CT integrated with histology and molecular data to
   build 3D reference atlases of model organisms.
 thumb: /assets/img/home/bioatlas.png
+thumb_position: 8% 50%
 card_image: /assets/img/projects/bioatlas/card.jpg
+card_fit: contain
+card_bg: "#ffffff"
 hero: /assets/img/projects/bioatlas/hero.jpg
 funding: NIH ORIP 1R24OD037633-01A1
 redirect_from:

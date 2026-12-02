@@ -7,6 +7,8 @@ summary: >-
   sentinel species, and in zebrafish.
 thumb: /assets/img/home/ecotoxicology.png
 card_image: /assets/img/projects/envtox/card.png
+card_fit: contain
+card_bg: "#000000"
 hero: /assets/img/projects/envtox/hero.png
 redirect_from:
   - /projects/envtox-ftwj2

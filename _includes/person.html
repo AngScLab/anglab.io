@@ -2,7 +2,7 @@
 <li class="person">
   <div class="person-photo">
     {%- if p.photo -%}
-    <img src="{{ '/assets/img/team/' | append: p.photo | relative_url }}" alt="{{ p.name }}" loading="lazy">
+    <img src="{{ '/assets/img/team/' | append: p.photo | relative_url }}" alt="{{ p.name }}" loading="lazy"{% if p.photo_position %} style="object-position: {{ p.photo_position }}"{% endif %}>
     {%- else -%}
     {%- assign words = p.name | split: " " -%}
     <span class="initials" aria-hidden="true">{{ words[0] | slice: 0 }}{{ words[1] | slice: 0 }}</span>

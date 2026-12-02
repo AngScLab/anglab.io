@@ -49,6 +49,15 @@ Most content lives in the `_data` folder as simple lists. Copy an existing entry
 
 **New project page:** copy a file in `_projects/` and edit the text at the top (title, order, summary, images) and the body, which is written in Markdown.
 
+**Pictures cut off in a tile:** circles and tiles show the middle of each picture by default. To keep a different part in view, add a position line with two percentages, left-to-right then top-to-bottom (`0%` is the left or top edge, `100%` the right or bottom edge):
+
+- Team photos: `photo_position: 50% 20%` in the person's entry in `_data/team.yml`
+- Home page circles: `thumb_position:` in the project file in `_projects/`
+- Project page banners: `hero_position:` in the project file
+- Projects page tiles: `card_position:`, or `card_fit: contain` to show the whole picture (with `card_bg:` set to the picture's background color)
+- Gallery covers: `cover_position:` in the gallery file in `_glimpse/`
+- Collaborator tiles: `image_position:` in `_data/collaborators.yml`
+
 **Photo sizes:** photos of about 1500 pixels on the long side keep the site fast. Very large originals from a phone or camera should be resized before upload.
 
 ## Optional: previewing on your own computer

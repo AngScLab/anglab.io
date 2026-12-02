@@ -7,7 +7,10 @@ summary: >-
   populations of Peninsular Malaysia and the Caribbean.
 thumb: /assets/img/home/pigmentation.jpg
 card_image: /assets/img/projects/pigmentations/card.png
+card_fit: contain
+card_bg: "#ffffff"
 hero: /assets/img/home/pigmentation.jpg
+hero_position: 50% 30%
 redirect_from:
   - /projects/pigmentations-kzmh4
 ---

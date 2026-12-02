@@ -10,7 +10,7 @@ body_class: home
       {%- for p in projects %}
       <li>
         <a class="focus-card" href="{{ p.url | relative_url }}">
-          <span class="focus-circle"><img src="{{ p.thumb | relative_url }}" alt="" loading="lazy"></span>
+          <span class="focus-circle"><img src="{{ p.thumb | relative_url }}" alt="" loading="lazy"{% if p.thumb_position %} style="object-position: {{ p.thumb_position }}"{% endif %}></span>
           <span class="focus-title">{{ p.short_title | default: p.title }}</span>
         </a>
       </li>
@@ -49,7 +49,7 @@ body_class: home
         </a>
       </li>
       <li>
-        <a class="social-card" href="{{ site.social.github }}">
+        <a class="social-card social-card-logo" href="{{ site.social.github }}">
           <img src="{{ '/assets/img/home/github.png' | relative_url }}" alt="" loading="lazy">
           <span>GitHub</span>
         </a>

@@ -11,7 +11,7 @@ intro: >-
     {%- for p in projects %}
     <li>
       <a class="card" href="{{ p.url | relative_url }}">
-        <span class="card-img"><img src="{{ p.card_image | default: p.thumb | relative_url }}" alt="" loading="lazy"></span>
+        <span class="card-img"><img src="{{ p.card_image | default: p.thumb | relative_url }}" alt="" loading="lazy" style="{% if p.card_fit %}object-fit: {{ p.card_fit }};{% endif %}{% if p.card_bg %}background: {{ p.card_bg }};{% endif %}{% if p.card_position %}object-position: {{ p.card_position }};{% endif %}"></span>
         <span class="card-body">
           <span class="card-title">{{ p.title }}</span>
           <span class="card-text">{{ p.summary }}</span>
