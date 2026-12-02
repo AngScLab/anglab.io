@@ -1,0 +1,114 @@
+# Publications, newest first. Citations follow the Vancouver style.
+# To add a paper, copy an entry to the top and edit it.
+# image: file name inside assets/img/publications/ (optional)
+# url: the article page (DOI link preferred)
+
+- year: 2025
+  authors: Ngu MS, Toro S, Burger A, Ang KC.
+  title: "Building a framework for reproducibility: the case for standardized data reporting and metadata integration in zebrafish research."
+  journal: Dis Model Mech.
+  details: "2025;18(11):dmm052441."
+  pmid: "41250647"
+  url: https://doi.org/10.1242/dmm.052441
+  image: 41250647.png
+  topic: Zebrafish data standards
+
+- year: 2025
+  authors: Ngu MS, Vanselow DJ, Zaino CR, Lin AY, Copper JE, Beaton MJ, et al.
+  title: "A web-based histology atlas for the freshwater sentinel species <em>Daphnia magna</em>."
+  journal: Sci Total Environ.
+  details: "2025;958:177930."
+  pmid: "39671929"
+  url: https://doi.org/10.1016/j.scitotenv.2024.177930
+  image: 39671929.jpg
+  topic: Daphnia Atlas
+
+- year: 2024
+  authors: Ngu MS, Vanselow DJ, Sugarman AL, Saint-Fort RA, Zaino CR, Yakovlev MA, et al.
+  title: "Staining and resin embedding of whole <em>Daphnia magna</em> samples for micro-CT imaging enabling 3D visualization of cells, tissues, and organs."
+  journal: PLoS One.
+  details: "2024;19(11):e0313389."
+  pmid: "39514482"
+  url: https://doi.org/10.1371/journal.pone.0313389
+  image: 39514482.jpg
+  topic: Daphnia micro-CT protocol
+
+- year: 2023
+  authors: Ang KC, Canfield VA, Foster TC, Harbaugh TD, Early KA, Harter RL, et al.
+  title: Native American genetic ancestry and pigmentation allele contributions to skin color in a Caribbean population.
+  journal: eLife.
+  details: "2023;12:e77514."
+  pmid: "37294081"
+  url: https://doi.org/10.7554/eLife.77514
+  image: 37294081.png
+  topic: Kalinago genetic ancestry
+
+- year: 2021
+  authors: Katz SR, Yakovlev MA, Vanselow DJ, Ding Y, Lin AY, Parkinson DY, et al.
+  title: Whole-organism 3D quantitative characterization of zebrafish melanin by silver deposition micro-CT.
+  journal: eLife.
+  details: "2021;10:e68920."
+  pmid: "34528510"
+  url: https://doi.org/10.7554/eLife.68920
+  image: 34528510.png
+  topic: Zebrafish silver staining
+
+- year: 2021
+  authors: Van Nuffel S, Ang KC, Lin AY, Cheng KC.
+  title: Chemical imaging of retinal pigment epithelium in frozen sections of zebrafish larvae using ToF-SIMS.
+  journal: J Am Soc Mass Spectrom.
+  details: "2021;32(1):255-61."
+  pmid: "33112610"
+  url: https://doi.org/10.1021/jasms.0c00300
+  image: 33112610.png
+  topic: ToF-SIMS
+
+- year: 2020
+  authors: Yang H, Luan Y, Liu T, Lee HJ, Fang L, Wang Y, et al.
+  title: A map of cis-regulatory elements and 3D genome structures in zebrafish.
+  journal: Nature.
+  details: "2020;588(7837):337-43."
+  pmid: "33239788"
+  url: https://doi.org/10.1038/s41586-020-2962-9
+  image: 33239788.png
+  topic: Zebrafish 3D genome structures
+
+- year: 2019
+  authors: GenomeAsia100K Consortium.
+  title: The GenomeAsia 100K Project enables genetic discoveries across Asia.
+  journal: Nature.
+  details: "2019;576(7785):106-11."
+  pmid: "31802016"
+  url: https://doi.org/10.1038/s41586-019-1793-z
+  image: 31802016.png
+  topic: Genomes from Asia
+
+- year: 2019
+  authors: Ding Y, Vanselow DJ, Yakovlev MA, Katz SR, Lin AY, Clark DP, et al.
+  title: Computational 3D histological phenotyping of whole zebrafish by X-ray histotomography.
+  journal: eLife.
+  details: "2019;8:e44898."
+  pmid: "31063133"
+  url: https://doi.org/10.7554/eLife.44898
+  image: 31063133.png
+  topic: Zebrafish micro-CT
+
+- year: 2012
+  authors: Ang KC, Ngu MS, Reid KP, Teh MS, Aida ZS, Koh DX, et al.
+  title: Skin color variation in Orang Asli tribes of Peninsular Malaysia.
+  journal: PLoS One.
+  details: "2012;7(8):e42752."
+  pmid: "22912732"
+  url: https://doi.org/10.1371/journal.pone.0042752
+  image: 22912732.png
+  topic: Skin color of the Orang Asli
+
+- year: 2011
+  authors: Ang KC, Leow JW, Yeap WK, Hood S, Mahani MC, Md-Zain BM.
+  title: Phylogenetic relationships of the Orang Asli and Iban of Malaysia based on maternal markers.
+  journal: Genet Mol Res.
+  details: "2011;10(2):640-9."
+  pmid: "21491374"
+  url: https://doi.org/10.4238/vol10-2gmr1011
+  image: 21491374.png
+  topic: Phylogenetics of the Orang Asli

@@ -1,0 +1,59 @@
+---
+layout: default
+body_class: home
+---
+<section class="band band-focus">
+  <div class="wrap">
+    <h2 class="section-title">Research focus</h2>
+    <ul class="focus-grid">
+      {%- assign projects = site.projects | sort: "order" -%}
+      {%- for p in projects %}
+      <li>
+        <a class="focus-card" href="{{ p.url | relative_url }}">
+          <span class="focus-circle"><img src="{{ p.thumb | relative_url }}" alt="" loading="lazy"></span>
+          <span class="focus-title">{{ p.short_title | default: p.title }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="band band-about">
+  <div class="wrap narrow">
+    <h1 class="section-title">About Us</h1>
+    <div class="prose prose-justify">
+      <p>Welcome to our interdisciplinary biological sciences research group. We are a dynamic and inquisitive team dedicated to unraveling the intricate connections between genetics, development, and environmental health. Our research is centered on three core areas: the genetics of pigmentation, the development of 3D microanatomical atlases, and ecotoxicology. To explore these questions, we primarily use two model organisms, the zebrafish (<em>Danio rerio</em>) and the water flea (<em>Daphnia</em>).</p>
+      <p>Our work on the <strong>genetics of pigmentation</strong> seeks to understand the fundamental genetic and molecular pathways that control skin pigmentation. Pigmentation is a powerful model for studying gene function and evolution, and it can also serve as a visible indicator of an organism's health and response to environmental stressors.</p>
+      <p>To visualize and analyze complex biological structures, our lab is actively engaged in <strong>3D microanatomical atlasing</strong>. We develop and use advanced imaging techniques to create detailed, multi-dimensional maps of our model organisms. These atlases provide a framework for understanding normal development and for identifying subtle anatomical changes that may occur in response to genetic mutations or environmental contaminants.</p>
+      <p>The third pillar of our research is <strong>ecotoxicology</strong>, where we investigate the effects of environmental pollutants on aquatic life. By exposing our model organisms, <em>Daphnia</em> and zebrafish, to various substances, we can assess their toxicity and begin to understand the molecular and physiological mechanisms of their impact. Both <em>Daphnia</em> and zebrafish are excellent indicator species for environmental stress due to their sensitivity to pollutants and their well-characterized genetics.</p>
+      <p>Our research is highly interdisciplinary, integrating approaches from genetics, developmental biology, toxicology, and computational biology. By studying how the genetic blueprint for pigmentation is expressed and how it can be altered by environmental factors, and by visualizing these changes in a three-dimensional context, we aim to gain a deeper understanding of the interplay between genes and the environment. We are committed to contributing to both fundamental biological knowledge and the development of new tools for assessing environmental health.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band band-social">
+  <div class="wrap">
+    <h2 class="section-title">Follow us on social</h2>
+    <ul class="social-grid">
+      <li>
+        <a class="social-card" href="{{ '/glimpse/' | relative_url }}">
+          <img src="{{ '/assets/img/home/glimpse.jpg' | relative_url }}" alt="" loading="lazy">
+          <span>A Glimpse</span>
+        </a>
+      </li>
+      <li>
+        <a class="social-card" href="{{ site.social.bluesky }}">
+          <img src="{{ '/assets/img/home/bluesky.jpg' | relative_url }}" alt="" loading="lazy">
+          <span>Bluesky</span>
+        </a>
+      </li>
+      <li>
+        <a class="social-card" href="{{ site.social.github }}">
+          <img src="{{ '/assets/img/home/github.png' | relative_url }}" alt="" loading="lazy">
+          <span>GitHub</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</section>

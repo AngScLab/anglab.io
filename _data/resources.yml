@@ -1,0 +1,31 @@
+# Downloadable resources, shown on the Resources page.
+# Put the files in assets/files/ and the pictures in assets/img/resources/.
+# Leave "file" empty to show an item before its file is ready.
+
+- title: 3D printed zebrafish
+  description: >-
+    A 3D printable zebrafish model. The body and stripes are provided as
+    separate files for two-color printing, along with a combined file.
+  images:
+    - zebrafish-print-1.png
+    - zebrafish-print-2.png
+    - zebrafish-print-3.jpg
+    - zebrafish-print-model.png
+  downloads:
+    - label: Whole fish (3MF)
+      file: zebrafish-whole.3mf
+    - label: Fish body (STL)
+      file: zebrafish-body.stl
+    - label: Fish stripes (STL)
+      file: zebrafish-stripes.stl
+    - label: Body and stripes (STL)
+      file: zebrafish-body-and-stripes.stl
+
+- title: Zebrafish paper towel holder
+  description: Paper towel holder, 203 × 127 × 102 mm.
+  images:
+    - towel-holder.png
+    - towel-holder-model.png
+  downloads:
+    - label: Paper towel holder (STL)
+      file: ""

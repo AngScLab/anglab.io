@@ -1,0 +1,37 @@
+---
+layout: default
+---
+<article class="project">
+  <header class="hero">
+    {%- if page.hero %}
+    <img class="hero-img" src="{{ page.hero | relative_url }}" alt="" fetchpriority="high">
+    {%- endif %}
+    <div class="hero-text wrap">
+      <p class="hero-crumb"><a href="{{ '/projects/' | relative_url }}">Projects</a></p>
+      <h1>{{ page.title }}</h1>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="prose">
+      {{ content }}
+      {%- if page.funding %}
+      <p class="funding-note">This project is funded by {{ page.funding }}.</p>
+      {%- endif %}
+    </div>
+
+    {%- assign docs = site.projects | sort: "order" -%}
+    {%- assign idx = 0 -%}
+    {%- for d in docs -%}{%- if d.url == page.url -%}{%- assign idx = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+    {%- assign prev_i = idx | minus: 1 -%}
+    {%- assign next_i = idx | plus: 1 %}
+    <nav class="pager" aria-label="More projects">
+      {%- if idx > 0 %}{% assign d = docs[prev_i] %}
+      <a class="pager-prev" href="{{ d.url | relative_url }}"><span>Previous</span>{{ d.title }}</a>
+      {%- else %}<span></span>{% endif %}
+      {%- if next_i < docs.size %}{% assign d = docs[next_i] %}
+      <a class="pager-next" href="{{ d.url | relative_url }}"><span>Next</span>{{ d.title }}</a>
+      {%- endif %}
+    </nav>
+  </div>
+</article>

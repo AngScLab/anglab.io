@@ -1,0 +1,35 @@
+---
+title: Projects
+intro: >-
+  Our research spans three connected programs in pigmentation genetics,
+  environmental toxicology, and 3D microanatomy, using zebrafish and Daphnia
+  as model organisms.
+---
+<div class="wrap">
+  <ul class="card-grid">
+    {%- assign projects = site.projects | sort: "order" -%}
+    {%- for p in projects %}
+    <li>
+      <a class="card" href="{{ p.url | relative_url }}">
+        <span class="card-img"><img src="{{ p.thumb | relative_url }}" alt="" loading="lazy"></span>
+        <span class="card-body">
+          <span class="card-title">{{ p.title }}</span>
+          <span class="card-text">{{ p.summary }}</span>
+        </span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+
+  <section class="funding">
+    <h2>Current Funding</h2>
+    <ul class="funding-list">
+      {%- for f in site.data.funding %}
+      <li>
+        <span class="funding-name">{{ f.name }}</span>
+        {%- if f.award %}<span class="funding-award">{{ f.award }}</span>{% endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+</div>

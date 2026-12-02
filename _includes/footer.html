@@ -1,0 +1,28 @@
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <p class="footer-title">{{ site.title }}</p>
+      <p>{{ site.lab.department }}<br>{{ site.lab.institution }}</p>
+      {% include social-icons.html %}
+    </div>
+    <div>
+      <h2 class="footer-heading">Location</h2>
+      <address>
+        {%- for line in site.lab.address -%}
+          {{ line }}{% unless forloop.last %}<br>{% endunless %}
+        {%- endfor -%}
+      </address>
+    </div>
+    <div>
+      <h2 class="footer-heading">Contact</h2>
+      <p><a href="tel:{{ site.lab.phone_link }}">{{ site.lab.phone }}</a></p>
+      {%- if site.lab.email and site.lab.email != "" %}
+      <p><a href="mailto:{{ site.lab.email }}">{{ site.lab.email }}</a></p>
+      {%- endif %}
+      <p><a href="{{ '/contact/' | relative_url }}">Contact page</a></p>
+    </div>
+  </div>
+  <div class="wrap footer-base">
+    <p>&copy; {{ site.time | date: "%Y" }} {{ site.title }}, {{ site.lab.institution }}</p>
+  </div>
+</footer>

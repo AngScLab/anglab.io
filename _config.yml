@@ -1,0 +1,79 @@
+# Site settings for the Ang Lab website (GitHub Pages + Jekyll).
+# After editing this file, commit it; GitHub rebuilds the site in about a minute.
+
+title: Ang Lab
+description: >-
+  The Ang Lab at Penn State College of Medicine studies the genetics of
+  pigmentation, builds 3D microanatomical atlases, and investigates
+  ecotoxicology using zebrafish and Daphnia.
+lang: en-US
+
+# Web address settings.
+# While the site is served at https://angsclab.github.io/anglab.io/
+# keep the two lines below as they are. When the custom domain anglab.io is
+# turned on (Settings > Pages > Custom domain), change them to:
+#   url: "https://anglab.io"
+#   baseurl: ""
+url: "https://angsclab.github.io"
+baseurl: "/anglab.io"
+
+# Contact details used in the footer and on the Contact page.
+lab:
+  department: Department of Pathology and Laboratory Medicine
+  institution: Penn State College of Medicine
+  address:
+    - Penn State College of Medicine
+    - Department of Pathology
+    - 500 University Drive, Room C7850, H059
+    - Hershey, PA 17033
+  phone: "(717) 531-4132"
+  phone_link: "+17175314132"
+  # Add a public email address here to show it on the Contact page and footer.
+  email: ""
+  map_query: "500 University Drive, Hershey, PA 17033"
+
+social:
+  bluesky: https://bsky.app/profile/khaichung.bsky.social
+  github: https://github.com/AngScLab
+
+author: Khai Chung Ang
+
+# Build settings. These plugins are supported by GitHub Pages without extra setup.
+permalink: pretty
+markdown: kramdown
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-redirect-from
+
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+  glimpse:
+    output: true
+    permalink: /glimpse/:name/
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: page
+  - scope:
+      path: ""
+      type: projects
+    values:
+      layout: project
+  - scope:
+      path: ""
+      type: glimpse
+    values:
+      layout: gallery
+
+exclude:
+  - README.md
+  - LICENSE
+  - Gemfile
+  - Gemfile.lock
+  - tools/
+  - vendor/

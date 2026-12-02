@@ -1,0 +1,106 @@
+# Lab members. To add someone, copy an entry and edit it.
+# photo: file name inside assets/img/team/ (leave blank to show initials)
+# roles: one line each
+# bio: optional; Markdown is allowed
+# now: (alumni only) current position
+
+current:
+  - name: Khai C. Ang, Ph.D.
+    photo: ang-khai.jpg
+    roles:
+      - Principal Investigator
+      - Assistant Professor, Department of Pathology
+      - Scientific Director, Penn State Zebrafish Facility
+    bio: |
+      I'm a geneticist and biological anthropologist who studies pigmentation;
+      basically, why living things are the colors they are. Zebrafish and
+      daphnia do a lot of the heavy lifting in my research.
+
+      Away from the bench, I love swimming and diving (any excuse to be in the
+      water), and I'll happily travel a long way for good food. Proud foodie.
+      Penangite at heart!
+    links:
+      - label: ORCID
+        url: https://orcid.org/0000-0001-7695-9953
+
+  - name: Suzanne Hile
+    photo:
+    roles:
+      - Lab Manager
+      - Project Manager
+
+  - name: Carly Clayman, Ph.D.
+    photo:
+    roles:
+      - Senior Research Technician
+
+  - name: Jean Copper, M.S.
+    photo:
+    roles:
+      - BioAtlas Curator and Coordinator
+
+  - name: Kathryn A. Early
+    photo: early-kathryn.png
+    roles:
+      - Graduate Student
+      - Ph.D. Candidate, BMS Program
+
+  - name: Abby L. Cummings
+    photo: cummings-abby.jpg
+    roles:
+      - Graduate Student, Anatomy Program
+    bio: |
+      Her current research focuses on gastrointestinal toxicology, utilizing
+      zebrafish models and computed tomography (CT) imaging to investigate the
+      comparative anatomy and morphology of the zebrafish intestine under
+      pathological conditions. Through this work, she aims to improve the
+      understanding of intestinal structure and its applications in biomedical
+      research.
+
+      In addition to her research, Abby is actively involved in anatomical
+      education, teaching physician assistant and medical students at Penn State
+      College of Medicine. She earned her bachelor's degree in human biology from
+      Michigan State University before beginning her doctoral training.
+
+  - name: Mee S. Ngu, Ph.D.
+    photo: ngu-mee.jpg
+    roles:
+      - Project Manager
+      - Daphnia Atlas Curator and Coordinator
+
+  - name: David E. Northover
+    photo: northover-david.jpg
+    roles:
+      - Co-mentored Graduate Student
+      - Ph.D. Candidate, Bioinformatics Program
+
+alumni:
+  - name: Victor A. Canfield, Ph.D.
+    photo: canfield-victor.png
+    roles:
+      - Assistant Professor, Bioinformatician
+    now: Retired
+
+  - name: Tiffany Foster, R.N.
+    photo: foster-tiffany.jpg
+    roles:
+      - Research Technician
+    now: RN at a VA hospital (2026)
+
+  - name: Thaddeus Harbaugh
+    photo: harbaugh-thaddeus.jpg
+    roles:
+      - Research Technician
+    now: MD/PhD candidate, Rutgers NJMS (2026)
+
+  - name: Katherine Reid
+    photo: reid-katherine.jpg
+    roles:
+      - Research Technician
+    now: Ph.D. candidate, University of Siena, Italy (2026)
+
+  - name: Rachelle Saint-Fort, Ph.D.
+    photo: saint-fort-rachelle.png
+    roles:
+      - Anatomy Graduate Student
+    now: Postdoctoral fellow, Medical University of South Carolina (2026)

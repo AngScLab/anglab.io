@@ -1,0 +1,31 @@
+---
+title: Contact Us
+permalink: /contact/
+intro: >-
+  If you are interested in collaborating, please get in touch. We look forward
+  to connecting with you.
+---
+<div class="wrap">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2>Ang Lab</h2>
+      <address>
+        {%- for line in site.lab.address -%}
+          {{ line }}{% unless forloop.last %}<br>{% endunless %}
+        {%- endfor -%}
+      </address>
+      <p><strong>Phone:</strong> <a href="tel:{{ site.lab.phone_link }}">{{ site.lab.phone }}</a></p>
+      {%- if site.lab.email and site.lab.email != "" %}
+      <p><strong>Email:</strong> <a href="mailto:{{ site.lab.email }}">{{ site.lab.email }}</a></p>
+      {%- endif %}
+      <p><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ site.lab.map_query | url_encode }}">Get directions</a></p>
+    </div>
+    <div class="contact-map">
+      <iframe title="Map of Penn State College of Medicine" src="https://www.google.com/maps?q={{ site.lab.map_query | url_encode }}&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+
+  <figure class="banner">
+    <img src="{{ '/assets/img/contact/campus.jpg' | relative_url }}" alt="Penn State College of Medicine campus, Hershey" loading="lazy">
+  </figure>
+</div>

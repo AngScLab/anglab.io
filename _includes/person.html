@@ -1,0 +1,28 @@
+{%- assign p = include.person -%}
+<li class="person">
+  <div class="person-photo">
+    {%- if p.photo -%}
+    <img src="{{ '/assets/img/team/' | append: p.photo | relative_url }}" alt="{{ p.name }}" loading="lazy">
+    {%- else -%}
+    {%- assign words = p.name | split: " " -%}
+    <span class="initials" aria-hidden="true">{{ words[0] | slice: 0 }}{{ words[1] | slice: 0 }}</span>
+    {%- endif -%}
+  </div>
+  <h3 class="person-name">{{ p.name }}</h3>
+  <ul class="person-roles">
+    {%- for role in p.roles %}
+    <li>{{ role }}</li>
+    {%- endfor %}
+  </ul>
+  {%- if p.now %}
+  <p class="person-now"><span>Now:</span> {{ p.now }}</p>
+  {%- endif %}
+  {%- if p.bio %}
+  <div class="person-bio">{{ p.bio | markdownify }}</div>
+  {%- endif %}
+  {%- if p.links %}
+  <p class="person-links">
+    {%- for l in p.links %}<a href="{{ l.url }}">{{ l.label }}</a>{% unless forloop.last %} · {% endunless %}{% endfor -%}
+  </p>
+  {%- endif %}
+</li>

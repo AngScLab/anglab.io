@@ -1,0 +1,29 @@
+---
+title: Collaborators
+permalink: /collaborators/
+redirect_from:
+  - /collaborator
+---
+<div class="wrap">
+  <figure class="banner">
+    <img src="{{ '/assets/img/collaborators/banner.jpg' | relative_url }}" alt="" loading="lazy">
+  </figure>
+
+  <blockquote class="pull-quote">
+    <p>Science, in its very essence, is a conversation: a grand and ongoing dialogue across generations. The lone genius may spark a thought, but it is the collective collaboration of many minds, each contributing a unique perspective, that truly illuminates the path to discovery and pushes the boundaries of what we know.</p>
+  </blockquote>
+
+  <ul class="card-grid">
+    {%- for c in site.data.collaborators %}
+    <li>
+      <a class="card" href="{{ c.url }}">
+        <span class="card-img"><img src="{{ '/assets/img/collaborators/' | append: c.image | relative_url }}" alt="" loading="lazy"></span>
+        <span class="card-body">
+          <span class="card-title">{{ c.name }}</span>
+          <span class="card-text">{% if c.pi %}{{ c.pi }}<br>{% endif %}{{ c.institution }}</span>
+        </span>
+      </a>
+    </li>
+    {%- endfor %}
+  </ul>
+</div>

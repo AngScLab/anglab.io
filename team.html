@@ -1,0 +1,22 @@
+---
+title: Meet the Team
+permalink: /team/
+---
+<div class="wrap">
+  <ul class="team-grid">
+    {%- for person in site.data.team.current %}
+    {% include person.html person=person %}
+    {%- endfor %}
+  </ul>
+
+  {%- if site.data.team.alumni %}
+  <section class="alumni">
+    <h2 class="section-title">Alumni</h2>
+    <ul class="team-grid team-grid-small">
+      {%- for person in site.data.team.alumni %}
+      {% include person.html person=person %}
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+</div>

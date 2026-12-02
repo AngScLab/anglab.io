@@ -1,0 +1,1 @@
+<figure class="fig{% if include.class %} {{ include.class }}{% endif %}">{% if include.link %}<a href="{{ include.link }}">{% endif %}<img src="{{ include.src | relative_url }}" alt="{{ include.alt }}" loading="lazy">{% if include.link %}</a>{% endif %}{% if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}</figure>

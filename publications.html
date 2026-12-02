@@ -1,0 +1,43 @@
+---
+title: Publications
+permalink: /publications/
+intro: >-
+  Selected publications from the lab and its collaborations, listed by year.
+redirect_from:
+  - /publications/building-a-framework-for-reproducibility-j2b2c
+  - /publications/daphnia-atlas-cf25n
+  - /publications/daphnia-microct-embedding-protocol-eyljr
+  - /publications/project-two-ky966-3mnlj-8hmph
+  - /publications/project-three-sng7y-673ry-tf5c9
+  - /publications/project-four-l3zw3-ymb9z-h77sl
+  - /publications/project-five-748cx-j3wc7-88thm
+  - /publications/project-six-6f87e-weafg-de7wl
+  - /publications/zebrafish-3d-genomes-structures-szj78
+  - /publications/orang-asli-pigmentation-2px6h
+  - /publications/molecular-systematics-of-the-orang-asli-3pla2
+---
+<div class="wrap">
+  {%- assign groups = site.data.publications | group_by: "year" -%}
+  {%- for g in groups %}
+  <section class="pub-year">
+    <h2>{{ g.name }}</h2>
+    <ol class="pubs">
+      {%- for p in g.items %}
+      <li class="pub">
+        {%- if p.image %}
+        <a class="pub-thumb" href="{{ p.url }}" tabindex="-1" aria-hidden="true"><img src="{{ '/assets/img/publications/' | append: p.image | relative_url }}" alt="" loading="lazy"></a>
+        {%- else %}
+        <span class="pub-thumb pub-thumb-empty" aria-hidden="true"></span>
+        {%- endif %}
+        <div class="pub-body">
+          {%- if p.topic %}<p class="pub-topic">{{ p.topic }}</p>{% endif %}
+          <p class="pub-cite">{{ p.authors | replace: "Ang KC", "<strong>Ang KC</strong>" }} <a href="{{ p.url }}">{{ p.title }}</a> {{ p.journal }} {{ p.details }} PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/{{ p.pmid }}/">{{ p.pmid }}</a></p>
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
+
+  <p class="more-link">A complete list of publications is available on <a href="https://orcid.org/0000-0001-7695-9953">ORCID</a>.</p>
+</div>

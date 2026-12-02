@@ -1,0 +1,17 @@
+# Main menu, in display order.
+- title: Home
+  url: /
+- title: Projects
+  url: /projects/
+- title: Publications
+  url: /publications/
+- title: The Team
+  url: /team/
+- title: Collaborators
+  url: /collaborators/
+- title: A Glimpse
+  url: /glimpse/
+- title: Resources
+  url: /resources/
+- title: Contact
+  url: /contact/

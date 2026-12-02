@@ -1,0 +1,20 @@
+# Collaborating laboratories.
+# image: file name inside assets/img/collaborators/
+
+- name: Orsini Lab
+  pi: Luisa Orsini
+  institution: University of Birmingham, United Kingdom
+  url: https://lorsini5.wixsite.com/luisaorsini
+  image: birmingham.jpg
+
+- name: Postlethwait Lab
+  pi: John H. Postlethwait
+  institution: University of Oregon, United States
+  url: https://ion.uoregon.edu/research/faculty-page/261
+  image: oregon.jpg
+
+- name: Cheng Lab
+  pi: Keith C. Cheng
+  institution: The Pennsylvania State University
+  url: https://chenglab.io/
+  image: penn-state.jpg

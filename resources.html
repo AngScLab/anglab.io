@@ -1,0 +1,34 @@
+---
+title: Grab & Go
+permalink: /resources/
+intro: >-
+  Open science, open downloads. Take what you need. Everything worth stealing
+  from us (legally). Download away.
+---
+<div class="wrap">
+  {%- for r in site.data.resources %}
+  <section class="resource">
+    <div class="resource-text">
+      <h2>{{ r.title }}</h2>
+      <p>{{ r.description }}</p>
+      <ul class="downloads">
+        {%- for d in r.downloads %}
+        <li>
+          {%- if d.file and d.file != "" %}
+          <a class="btn" href="{{ '/assets/files/' | append: d.file | relative_url }}" download>{{ d.label }}</a>
+          {%- else %}
+          <span class="btn btn-disabled" aria-disabled="true">{{ d.label }}, coming soon</span>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+    <ul class="resource-images" data-lightbox>
+      {%- for img in r.images %}
+      {%- assign src = '/assets/img/resources/' | append: img | relative_url %}
+      <li><a href="{{ src }}"><img src="{{ src }}" alt="{{ r.title }}, image {{ forloop.index }}" loading="lazy"></a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+</div>
