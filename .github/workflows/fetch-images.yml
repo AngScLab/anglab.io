@@ -1,9 +1,14 @@
-# Run this once from the Actions tab to copy all photos and download files
-# from the old Squarespace site into the repository.
+# Copies photos and download files from the old Squarespace site into the
+# repository. Runs from the Actions tab, and by itself whenever
+# tools/squarespace-manifest.tsv changes. Files already present are skipped.
 name: Fetch images from Squarespace
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/squarespace-manifest.tsv
 
 permissions:
   contents: write

@@ -6,12 +6,12 @@ intro: >-
   as model organisms.
 ---
 <div class="wrap">
-  <ul class="card-grid">
+  <ul class="card-grid card-grid-projects">
     {%- assign projects = site.projects | sort: "order" -%}
     {%- for p in projects %}
     <li>
       <a class="card" href="{{ p.url | relative_url }}">
-        <span class="card-img"><img src="{{ p.thumb | relative_url }}" alt="" loading="lazy"></span>
+        <span class="card-img"><img src="{{ p.card_image | default: p.thumb | relative_url }}" alt="" loading="lazy"></span>
         <span class="card-body">
           <span class="card-title">{{ p.title }}</span>
           <span class="card-text">{{ p.summary }}</span>

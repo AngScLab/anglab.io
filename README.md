@@ -82,5 +82,5 @@ _layouts/, _includes/  page templates
 assets/css, assets/js  styles and scripts
 assets/img, assets/files  photos and downloads (filled by the fetch workflow)
 tools/               Squarespace migration script and file list
-.github/workflows/   the one-time "Fetch images from Squarespace" workflow
+.github/workflows/   "Fetch images from Squarespace" (also runs when the file list in tools/ changes)
 ```

@@ -6,6 +6,7 @@ summary: >-
   Population genetics of human skin color, with a focus on Indigenous
   populations of Peninsular Malaysia and the Caribbean.
 thumb: /assets/img/home/pigmentation.jpg
+card_image: /assets/img/projects/pigmentations/card.png
 hero: /assets/img/home/pigmentation.jpg
 redirect_from:
   - /projects/pigmentations-kzmh4

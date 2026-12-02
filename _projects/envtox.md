@@ -6,6 +6,7 @@ summary: >-
   Tissue-level effects of environmental chemicals in Daphnia, a freshwater
   sentinel species, and in zebrafish.
 thumb: /assets/img/home/ecotoxicology.png
+card_image: /assets/img/projects/envtox/card.png
 hero: /assets/img/projects/envtox/hero.png
 redirect_from:
   - /projects/envtox-ftwj2
