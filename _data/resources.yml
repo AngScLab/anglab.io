@@ -9,8 +9,6 @@
   images:
     - zebrafish-print-1.png
     - zebrafish-print-2.png
-    - zebrafish-print-3.jpg
-    - zebrafish-print-model.png
   downloads:
     - label: Whole fish (3MF)
       file: zebrafish-whole.3mf
@@ -21,11 +19,13 @@
     - label: Body and stripes (STL)
       file: zebrafish-body-and-stripes.stl
 
-- title: Zebrafish paper towel holder
-  description: Paper towel holder, 203 × 127 × 102 mm.
+- title: Paper towel holder
+  description: 203 × 127 × 102 mm.
   images:
-    - towel-holder.png
-    - towel-holder-model.png
+    - towel-holder-1.jpg
+    - towel-holder-model-1.png
+    - towel-holder-2.png
+    - towel-holder-model-2.png
   downloads:
     - label: Paper towel holder (STL)
       file: ""
