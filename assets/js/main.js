@@ -1,4 +1,4 @@
-// Ang Lab site scripts: mobile menu and a small photo lightbox.
+// Ang Lab site scripts: mobile menu, home page banner pause button, and a small photo lightbox.
 (function () {
   // Mobile menu
   var toggle = document.querySelector(".nav-toggle");
@@ -9,6 +9,24 @@
       toggle.setAttribute("aria-expanded", String(!open));
       nav.classList.toggle("is-open", !open);
     });
+  }
+
+  // Pause button for the animated network banner on the home page
+  var hero = document.querySelector(".net-hero");
+  var pauseBtn = hero && hero.querySelector(".net-hero-pause");
+  if (hero && pauseBtn && window.NetworkBackground) {
+    window.NetworkBackground.auto();
+    var net = hero.networkBackground;
+    if (net && !net.isStill()) {
+      pauseBtn.hidden = false;
+      pauseBtn.addEventListener("click", function () {
+        var paused = net.toggle();
+        var label = paused ? "Resume animation" : "Pause animation";
+        pauseBtn.classList.toggle("is-paused", paused);
+        pauseBtn.setAttribute("aria-label", label);
+        pauseBtn.title = label;
+      });
+    }
   }
 
   // Lightbox for any list marked with data-lightbox

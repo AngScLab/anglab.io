@@ -1,7 +1,23 @@
 ---
 layout: default
 body_class: home
+network_hero: true
 ---
+{%- assign hero = site.data.hero %}
+<section class="net-hero" style="background: {{ hero.background }}" data-network-bg='{{ hero.network | jsonify }}'>
+  <div class="net-hero-shade"></div>
+  <div class="net-hero-inner">
+    <h1>{{ hero.title }}</h1>
+    {%- if hero.subtitle %}
+    <p>{{ hero.subtitle }}</p>
+    {%- endif %}
+  </div>
+  <button class="net-hero-pause" type="button" aria-label="Pause animation" title="Pause animation" hidden>
+    <svg class="icon-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+    <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10-6.5a1 1 0 0 0 0-1.72l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>
+  </button>
+</section>
+
 <section class="band band-focus">
   <div class="wrap">
     <h2 class="section-title">Research focus</h2>
@@ -21,7 +37,7 @@ body_class: home
 
 <section class="band band-about">
   <div class="wrap narrow">
-    <h1 class="section-title">About Us</h1>
+    <h2 class="section-title">About Us</h2>
     <div class="prose prose-justify">
       <p>Welcome to our interdisciplinary biological sciences research group. We are a dynamic and inquisitive team dedicated to unraveling the intricate connections between genetics, development, and environmental health. Our research is centered on three core areas: the genetics of pigmentation, the development of 3D microanatomical atlases, and ecotoxicology. To explore these questions, we primarily use two model organisms, the zebrafish (<em>Danio rerio</em>) and the water flea (<em>Daphnia</em>).</p>
       <p>Our work on the <strong>genetics of pigmentation</strong> seeks to understand the fundamental genetic and molecular pathways that control skin pigmentation. Pigmentation is a powerful model for studying gene function and evolution, and it can also serve as a visible indicator of an organism's health and response to environmental stressors.</p>

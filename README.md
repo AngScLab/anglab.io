@@ -43,6 +43,7 @@ Most content lives in the `_data` folder as simple lists. Copy an existing entry
 | Address, phone, public email, social links | `_config.yml` |
 | Project pages | `_projects/pigmentations.md`, `_projects/envtox.md`, `_projects/bioatlas.md` |
 | Home page text | `index.html` |
+| Home page banner (title, background, animated network settings) | `_data/hero.yml` |
 | Photo galleries (A Glimpse) | `_glimpse/` (one file per gallery; photos in `assets/img/glimpse/<folder>/`) |
 
 **New gallery:** create a folder of photos in `assets/img/glimpse/`, then copy one of the files in `_glimpse/`, give it a new name, and update `title`, `order`, `folder`, `cover`, and the `photos` list. Galleries are shown in `order` (1 first). Remove the `redirect_from` lines from the copy.
