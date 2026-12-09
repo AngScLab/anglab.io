@@ -61,6 +61,17 @@ Most content lives in the `_data` folder as simple lists. Copy an existing entry
 
 **Photo sizes:** photos of about 1500 pixels on the long side keep the site fast. Very large originals from a phone or camera should be resized before upload.
 
+## Daphnia explorers
+
+Two data explorers are served from this repository as plain files. Jekyll copies them unchanged, because their pages have no front matter.
+
+| Address | Folder | Content |
+| --- | --- | --- |
+| `/DaphniaSpRNASeq/` | `DaphniaSpRNASeq/` | Daphnia Spatial Explorer 2026 (four Stereo-seq chips) |
+| `/DaphniaSingleCell/` | `DaphniaSingleCell/` | Daphnia Single-Cell Explorer |
+
+Each folder holds one `index.html` and a `data/` folder that the page loads by relative path, so the folders work at the github.io address and at anglab.io without changes. To update an explorer, replace the whole folder. The analysis code is in `khaichung2807/daphniaSpRNASeq`. The site menu does not link to these pages.
+
 ## Optional: previewing on your own computer
 
 GitHub builds the site for you, so this is only needed for offline previews. With Ruby installed:
@@ -91,6 +102,7 @@ _glimpse/            photo galleries
 _layouts/, _includes/  page templates
 assets/css, assets/js  styles and scripts
 assets/img, assets/files  photos and downloads (filled by the fetch workflow)
+DaphniaSpRNASeq/, DaphniaSingleCell/  Daphnia data explorers (static pages and data)
 tools/               Squarespace migration script and file list
 .github/workflows/   "Fetch images from Squarespace" (also runs when the file list in tools/ changes)
 ```
