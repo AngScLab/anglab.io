@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daphnia Spatial Explorer 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE: lab instrument, matching the Zebrafish Spatial Explorer and the Daphnia Single-Cell Explorer.
+   IDEA: the stained section beside its UMAP, then the leakage audit and tables.
+   PICTURE: the ssDNA section with each cell, colored by cluster, gene or correction.
+   COLOR and TYPE: the explorers' violet accent and orange ramp; Space Grotesk + Inter.
+   LAYOUT: chip switch and controls on top, two synced stages, then sections that each answer one question. */
+:root{--bg:#F4F4F8;--surface:#FFFFFF;--stage:#FFFFFF;--ink:#16151F;--muted:#5C5A6E;--rule:#DCDBE6;--wash:#ECEBF3;
+  --accent:#4A3A8C;--accent-ink:#FFFFFF;--g0:#9A99A8;--cS:#0E8F86;
+  --s0:#FCE3D2;--s1:#F6B48A;--s2:#EB6834;--s3:#B0431A;--s4:#5E1F06;--zero:#DAD9E2;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121118;--surface:#1B1A24;--stage:#0F0E15;--ink:#ECEBF4;--muted:#A5A3B8;--rule:#33313F;--wash:#252331;
+  --accent:#A99BEA;--accent-ink:#16151F;--g0:#6E6C7C;--cS:#2DB3A8;--s0:#4A1D0B;--s1:#8A3513;--s2:#D95926;--s3:#F2A06F;--s4:#FFE4D0;--zero:#34323F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121118;--surface:#1B1A24;--stage:#0F0E15;--ink:#ECEBF4;--muted:#A5A3B8;--rule:#33313F;--wash:#252331;
+  --accent:#A99BEA;--accent-ink:#16151F;--g0:#6E6C7C;--cS:#2DB3A8;--s0:#4A1D0B;--s1:#8A3513;--s2:#D95926;--s3:#F2A06F;--s4:#FFE4D0;--zero:#34323F;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);overflow-x:clip}
+.wrap{max-width:1500px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:26px}h2{font-size:19px}h3{font-size:14px;font-family:var(--body)}p{margin:0}
+.muted{color:var(--muted)}.num{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}.top .sub{color:var(--muted);font-size:13px;max-width:100ch}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 13px var(--body);color:var(--muted);background:transparent;border:0;padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:32px}
+.seg button+button{border-left:1px solid var(--rule)}.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.seg button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.ctl{display:flex;flex-direction:column;gap:4px}.ctl>label,.ctl>.lab{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.genebox{position:relative;width:min(280px,100%)}
+.genebox input{width:100%;font:500 14px var(--body);padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font-style:italic}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--surface);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(10,8,30,.18);max-height:300px;overflow:auto;padding:4px;width:max(100%,380px)}
+.sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:6px 8px;font:13px var(--body);color:var(--ink);cursor:pointer}
+.sugg button i{font-style:italic;white-space:nowrap}.sugg button span{color:var(--muted);font-size:12px;text-align:right}.sugg button:hover,.sugg button.on{background:var(--wash)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font:12.5px var(--body);color:var(--ink);background:var(--wash);border:1px solid transparent;border-radius:999px;padding:3px 10px;cursor:pointer}.chips button:hover{border-color:var(--accent)}
+.plain{font:500 13px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer}
+input[type=range]{width:110px;accent-color:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 310px;gap:12px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);font-size:13px}.panel .ph b{font-weight:600}
+.cv{position:relative;height:min(66vh,640px);min-height:340px;background:var(--stage);touch-action:none;cursor:grab}.cv.drag{cursor:grabbing}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:600 16px/1 var(--body);cursor:pointer}
+.tip{position:absolute;z-index:15;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.4;box-shadow:0 6px 18px rgba(10,8,30,.2);max-width:260px}.tip .k{color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.legend{max-height:min(66vh,640px);overflow:auto}
+.lg button{display:grid;grid-template-columns:12px 30px 1fr auto;align-items:center;gap:6px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:3px 6px;font:12.5px var(--body);color:var(--ink);cursor:pointer}
+.lg button span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}.lg button:hover{background:var(--wash)}
+.lg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.lg button[aria-pressed="true"] span{color:inherit}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--s0),var(--s1),var(--s2),var(--s3),var(--s4))}.rampl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.gname{font:italic 600 20px var(--display)}.gdesc{font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{font-size:11.5px;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;color:var(--muted)}.pill.on{border-color:var(--accent);color:var(--accent)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:13px}.kv span:nth-child(odd){color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:7px}.bar{display:grid;gap:2px;font-size:12px}.bar .bl{display:flex;justify-content:space-between;gap:8px}.bar .bl span:last-child{color:var(--muted);white-space:nowrap}
+.bar .tr{display:flex;flex-direction:column;gap:2px}.bar .tr i{display:block;height:5px;border-radius:0 3px 3px 0;min-width:1px}.bar .tr i.b{background:var(--g0)}.bar .tr i.a{background:var(--s2)}
+.key{display:flex;gap:14px;font-size:11.5px;color:var(--muted)}.key i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.status{font-size:12.5px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font:600 21px/1.2 var(--display);font-variant-numeric:tabular-nums}.tile span{font-size:12px;color:var(--muted)}
+.tbox{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 12px var(--body);color:var(--muted);background:var(--surface);vertical-align:bottom}
+th.sort{cursor:pointer}th[aria-sort="descending"]::after{content:" \2193"}th[aria-sort="ascending"]::after{content:" \2191"}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gene{font:italic 12.5px var(--body);color:var(--accent);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule)}
+.clno{font:600 12.5px var(--body);font-variant-numeric:tabular-nums;min-width:34px;padding:2px 6px;border:1px solid var(--rule);border-left-width:4px;border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.clno[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.clchips{display:flex;flex-wrap:wrap;gap:4px}
+.debar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+td.up{color:var(--s3)}td.down{color:#2a78d6}
+section{display:flex;flex-direction:column;gap:10px}
+.note{font-size:13px;color:var(--muted);max-width:100ch}
+.finding{font-size:15px;max-width:100ch;line-height:1.55}
+.box{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13.5px;max-width:110ch}
+.fig{position:relative;height:300px;background:var(--surface);border:1px solid var(--rule);border-radius:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.par td:first-child{width:26%;font-weight:500}.par td:last-child.muted{width:20%}
+#params h3{margin:8px 0 0}
+footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px;max-width:115ch;display:flex;flex-direction:column;gap:8px}
+textarea.fb{width:100%;height:140px;font:12px ui-monospace,monospace}
+@media (max-width:1100px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.side .card{flex:1 1 280px}.legend{max-height:340px}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.cv{height:60vh}h1{font-size:22px}}
+
+.top .ctl{align-self:flex-end}
+.rng{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px}
+.rng input[type=number]{width:76px;font:16px var(--body);padding:4px 6px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--accent)}
+#p-read{font-size:12.5px;font-variant-numeric:tabular-nums}
+select{font:500 13px var(--body);padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);max-width:260px}
+.conf{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}.conf.strong{border-color:var(--cS);color:var(--cS)}.conf.moderate{color:var(--ink)}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Daphnia Spatial Explorer 2026</h1>
+      <p class="sub">Stereo-seq of <i>Daphnia magna</i> sections on four chips, one per clone and treatment: LRV01 and LR2_361, control and PFOA (0.12 mg/L). SAW cell masks expanded 5 µm around ssDNA-stained nuclei. Every cell on its section and on a joint UMAP, colored by cluster, putative cell type or gene, before correction and after SPARKLE removal of local RNA leakage.</p>
+    </div>
+    <div class="ctl"><span class="lab">Chip</span>
+      <div class="seg" role="group" aria-label="Chip" id="seg-chip"><button type="button" data-v="0" aria-pressed="true" title="chip Y40356J4">LRV01 Control</button><button type="button" data-v="1" aria-pressed="false" title="chip Y40356P4">LRV01 PFOA</button><button type="button" data-v="2" aria-pressed="false" title="chip Y40358FC">LR2_361 Control</button><button type="button" data-v="3" aria-pressed="false" title="chip Y40356J2">LR2_361 PFOA</button></div></div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl"><span class="lab">Color cells by</span>
+      <div class="seg" role="group" aria-label="Color cells by" id="seg-mode">
+        <button type="button" data-v="cluster" aria-pressed="false">Cluster</button><button type="button" data-v="ctype" aria-pressed="true">Cell type</button><button type="button" data-v="gene" aria-pressed="false">Gene</button><button type="button" data-v="score" aria-pressed="false">Cell-type score</button><button type="button" data-v="umi" aria-pressed="false">Transcripts per cell</button><button type="button" data-v="mito" aria-pressed="false">Mitochondrial share</button><button type="button" data-v="rem" aria-pressed="false">Removed by SPARKLE</button>
+      </div></div>
+    <div class="ctl"><label for="gene-input">Gene</label>
+      <div class="genebox"><input id="gene-input" type="text" autocomplete="off" spellcheck="false" placeholder="LOC ID or name, e.g. vitellogenin" aria-controls="gene-sugg" aria-expanded="false" role="combobox">
+        <div class="sugg" id="gene-sugg" role="listbox" hidden></div></div></div>
+    <div class="ctl" id="ctl-score" hidden><label for="score-type">Score for</label><select id="score-type"></select></div>
+    <div class="ctl"><span class="lab">Try</span><div class="chips" id="chips"></div></div>
+    <div class="ctl"><span class="lab">Panels</span>
+      <div class="seg" role="group" aria-label="Panels" id="seg-layout">
+        <button type="button" data-v="tu" aria-pressed="true">Section + UMAP</button><button type="button" data-v="ba" aria-pressed="false">Before vs SPARKLE</button><button type="button" data-v="bau" aria-pressed="false">Before vs SPARKLE, UMAP</button>
+      </div></div>
+    <div class="ctl" id="ctl-range" hidden><span class="lab">Color range, percentiles</span>
+      <div class="rng"><label for="p-min">Min</label><input type="number" id="p-min" min="0" max="100" step="0.5" value="0" inputmode="decimal"><label for="p-max">Max</label><input type="number" id="p-max" min="0" max="100" step="0.5" value="99" inputmode="decimal"><button type="button" class="plain" id="p-reset">Reset</button></div>
+      <div class="rng"><label class="chk"><input type="checkbox" id="p-hide"> Hide cells outside the range</label><span class="muted" id="p-read"></span></div>
+      <div class="rng"><b id="p-count" class="num" aria-live="polite"></b></div></div>
+    <div class="ctl" id="ctl-counts"><span class="lab">Counts</span>
+      <div class="seg" role="group" aria-label="Counts" id="seg-var"><button type="button" data-v="b" aria-pressed="false">Before</button><button type="button" data-v="a" aria-pressed="true">SPARKLE</button></div></div>
+    <div class="ctl"><span class="lab">Section background</span>
+      <div class="seg" role="group" aria-label="Section background" id="seg-bg"><button type="button" data-v="img" aria-pressed="true">ssDNA</button><button type="button" data-v="oom" aria-pressed="false">Out-of-mask transcripts</button><button type="button" data-v="none" aria-pressed="false">None</button></div></div>
+    <div class="ctl"><label for="pt-size">Point size</label><input type="range" id="pt-size" min="0.4" max="3" step="0.1" value="1"></div>
+    <div class="ctl"><label for="pt-op">Point opacity</label><input type="range" id="pt-op" min="0.15" max="1" step="0.05" value="0.9"></div>
+  </div>
+  <div class="status" id="status" role="status">Loading cells…</div>
+
+  <div class="stage">
+    <div class="panel"><div class="ph"><b id="ph-left">Section</b><span class="muted" id="ph-left-sub"></span></div>
+      <div class="cv" id="cv-left"><canvas></canvas><div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit to panel">⤢</button></div></div></div>
+    <div class="panel"><div class="ph"><b id="ph-right">UMAP</b><span class="muted" id="ph-right-sub"></span></div>
+      <div class="cv" id="cv-right"><canvas></canvas><div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit to panel">⤢</button></div></div></div>
+    <div class="side">
+      <div class="card" id="card-gene" hidden></div>
+      <div class="card" id="card-key" hidden></div>
+      <div class="card legend" id="card-legend"></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-sum"><h2 id="h-sum">This dataset at a glance</h2><div class="tiles" id="tiles"></div></section>
+
+  <section aria-labelledby="h-ct">
+    <h2 id="h-ct">Cell types</h2>
+    <p class="finding" id="ct-finding"></p>
+    <div class="tbox"><table id="t-ct" style="min-width:1000px"></table></div>
+    <p class="note" id="ct-note"></p>
+  </section>
+
+  <section aria-labelledby="h-leak">
+    <h2 id="h-leak">Is there RNA leakage, and what did SPARKLE remove?</h2>
+    <p class="finding" id="leak-finding"></p>
+    <div class="tbox"><table id="t-chip"></table></div>
+    <div><h3>Choice of spatial scale</h3><p class="note">SPARKLE picks the decay length λ whose kernel best predicts out-of-mask transcripts from neighboring cells (50 most informative genes). Residuals are shown relative to each chip's best value. A curve that keeps falling to the largest λ means the out-of-mask signal is spread broadly rather than concentrated next to cells.</p><div class="fig" id="fig-lam" style="max-width:640px"><svg role="img" aria-label="Residual sum of squares by lambda"></svg></div></div>
+    <h3>Genes that lost the most transcripts</h3>
+    <p class="note">Pooled over the kept cells of the four chips. R² is the out-of-mask fit, given as its range across chips; genes below 0.01 on a chip are left unchanged there.</p>
+    <div class="tbox" style="max-height:340px;overflow:auto"><table id="t-rem"></table></div>
+    <h3>Are marker transcripts where they belong?</h3>
+    <p class="note">For each cluster, up to three genes strongly specific to it (detected in at least 25% of its cells and at most 10% of other cells). "In source" is the share of their transcripts found in the cluster's own cells; "Kept in source" is how much of the source cells' own signal SPARKLE left; "Other cells with the markers" counts cells outside the cluster carrying at least one transcript (at least 0.5 after correction). Part of the off-target signal is genuine expression in related cells.</p>
+    <div class="tbox"><table id="t-conf"></table></div>
+    <div class="box" id="caveat-box"></div>
+  </section>
+
+  <section aria-labelledby="h-de">
+    <h2 id="h-de">Differential expression</h2>
+    <div class="debar">
+      <div class="seg" role="group" aria-label="Table shown" id="seg-de"><button type="button" data-v="markers" aria-pressed="true">Markers of a cluster</button><button type="button" data-v="gene" aria-pressed="false">Selected gene across clusters</button><button type="button" data-v="match" aria-pressed="false">Matching single-cell clusters</button></div>
+      <button type="button" class="plain" id="de-copy">Copy table</button>
+    </div>
+    <div class="clchips" id="de-chips"></div>
+    <p class="note" id="de-head"></p>
+    <div class="tbox"><table id="t-de"></table></div>
+    <textarea class="fb" id="de-fallback" hidden readonly aria-label="Table as tab-separated text"></textarea>
+  </section>
+
+  <section aria-labelledby="h-cl">
+    <h2 id="h-cl">Clusters</h2>
+    <p class="note">Leiden clusters of the four chips together (SPARKLE-corrected counts, Harmony by chip), each with its putative cell type, the confidence of the call and the evidence behind it. "Basis" says whether the single-cell match passed the transfer rule or the call rests on markers and position alone. "Best single-cell cluster" is the single-cell cluster whose marker profile correlates best (Pearson r over shared marker genes); values under about 0.4 are weak. Transcript counts leave out rRNA and mitochondrial genes. Click a column header to sort, or a cluster number to highlight it.</p>
+    <div class="tbox"><table id="t-cl" style="min-width:1700px"></table></div>
+  </section>
+
+  <section aria-labelledby="h-par">
+    <h2 id="h-par">Methods and parameters</h2>
+    <p class="note">Every setting used from sequencing reads to the maps and tables above, with where each value was read. Step 1 was run by the sequencing provider and is taken from its delivery files; steps 2 to 6 were run for this viewer. Clustering used Scanpy, not Seurat; the only Seurat element is the Seurat v3 variable-gene method.</p>
+    <div><button type="button" class="plain" id="par-copy">Copy all parameters</button></div>
+    <textarea class="fb" id="par-fallback" hidden readonly aria-label="Parameters as tab-separated text"></textarea>
+    <div id="params" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = (x, d) => (x === null || x === undefined || Number.isNaN(x)) ? 'n/a' : Number(x).toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const PAL = ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac','#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf','#5254a3','#8ca252','#bd9e39','#ad494a','#a55194','#3182bd'];
+const CHIPNAME = ["Y40356J4", "Y40356P4", "Y40358FC", "Y40356J2"], SNAME = ["LRV01 Control", "LRV01 PFOA", "LR2_361 Control", "LR2_361 PFOA"];
+const TCOL = ['#7b3294','#c2a5cf','#9970ab','#e7298a','#f1b6da','#fdae61','#1b7837','#5aae61','#a6dba0','#35978f','#80cdc1','#bf812d','#e6ab02','#d73027','#f46d43','#8c510a','#1f78b4','#253494','#00bcd4','#6baed6','#b9b8c4'];
+const OOM_LOG = 4.0;
+const CHIPS = [["LOC116917901", "vitellogenin"], ["LOC116919128", "muscle actin"], ["LOC116921412", "brachyurin"], ["LOC116927695", "chitin deacetylase 7"], ["LOC116922999", "OtopLc"], ["LOC116918386", "nudel"], ["LOC116915884", "cyclin-B"], ["LOC116916398", "fatty acid elongase"], ["LOC116929715", "endochitinase"], ["LOC116924008", "peroxidase"], ["LOC116925357", "organic cation transporter"], ["LOC116927831", "cuticle protein"], ["LOC123469326", "rRNA (rDNA locus)"]];
+let META, G, N = 0, X, Y, UX, UY, CL, CH, NB, NA, SB, SA, TB, RD, MT, MTC, NCL, RANGE, CT, SCORE = null;
+const TILES = {};
+const S = {chip:0, mode:'ctype', isoT:-1, stype:0, layout:'tu', variant:'a', bg:'img', iso:-1, size:1, op:0.9, deView:'markers', deCl:0, sort:{}, pmin:0, pmax:99, hide:false};
+let CR = null;   // current color range {mode, lo, hi, n}
+let GENE = null; const CHUNKS = new Map(); const IMG = [null, null, null, null]; const css = {}; let ramp = [];
+const TF = {tissue:{k:1,x:0,y:0,k0:1}, umap:{k:1,x:0,y:0,k0:1}};
+const status = t => { $('status').textContent = t || ''; $('status').hidden = !t; };
+function readCss(){ const cs = getComputedStyle(document.documentElement); ['stage','zero','ink','muted','rule','g0','s0','s1','s2','s3','s4','surface'].forEach(k => css[k] = cs.getPropertyValue('--' + k).trim()); }
+function hex(h){ h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); }
+function buildRamp(){ const st = ['s0','s1','s2','s3','s4'].map(k => hex(css[k])); ramp = [];
+  for (let i = 0; i < 20; i++){ const t = i/19*4, j = Math.min(3, Math.floor(t)), f = t-j, a = st[j], b = st[j+1]; ramp.push('rgb(' + a.map((v,q) => Math.round(v + (b[q]-v)*f)).join(',') + ')'); } }
+const rampAt = t => ramp[Math.max(0, Math.min(19, Math.floor(t*20)))];
+
+/* ---------- loading ---------- */
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+function inflate(buf){ const u = new Uint8Array(buf);
+  if (u.length > 2 && u[0] === 0x1f && u[1] === 0x8b){
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('This browser cannot unpack the gene data; please use a current Chrome, Edge, Safari or Firefox.'));
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+  return Promise.resolve(buf); }
+function loadChunk(ci){ if (CHUNKS.has(ci)) return Promise.resolve(CHUNKS.get(ci));
+  return fetch('data/' + G.files[ci]).then(r => { if (!r.ok) throw new Error('chunk ' + r.status); return r.text(); })
+    .then(t => { const bin = atob(t.trim()), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; })
+    .then(inflate).then(b => { const u = new Uint8Array(b); CHUNKS.set(ci, u); return u; }); }
+function decode(u, off, n){ let p = off; const rv = () => { let v = 0, m = 1, c; do { c = u[p++]; v += (c & 127) * m; m *= 128; } while (c & 128); return v; };
+  const idx = new Uint32Array(n), b = new Float64Array(n), rm = new Float64Array(n); let last = -1;
+  for (let i = 0; i < n; i++){ last += rv() + 1; idx[i] = last; } for (let i = 0; i < n; i++) b[i] = rv(); for (let i = 0; i < n; i++) rm[i] = rv() / 10;
+  return {idx, b, rm}; }
+const isCat = m => m === 'cluster' || m === 'ctype', ONEV = m => m === 'rem' || m === 'score';
+function loadTiles(ci){ const c = CHIPNAME[ci]; if (TILES[c]) return Promise.resolve(TILES[c]); return getJSON('data/tiles_' + c + '.json').then(t => { TILES[c] = t; return t; }); }
+function loadScores(){ if (SCORE) return Promise.resolve(SCORE); status('Loading cell-type scores…');
+  return fetch('data/scores.txt').then(r => { if (!r.ok) throw new Error('scores ' + r.status); return r.text(); })
+    .then(t => { const bin = atob(t.trim()), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; })
+    .then(inflate).then(b => { SCORE = new Uint8Array(b); status(''); return SCORE; }); }
+function loadImage(ci){ if (IMG[ci]) return Promise.resolve(IMG[ci]); const m = META.images[CHIPNAME[ci]];
+  return fetch('data/' + m.file).then(r => { if (!r.ok) throw new Error('image ' + r.status); return r.blob(); }).then(bl => new Promise((res, rej) => {
+    const im = new Image(); im.onload = () => { IMG[ci] = im; res(im); }; im.onerror = () => rej(new Error('image decode')); im.src = URL.createObjectURL(bl); })); }
+function loadGene(name){
+  const gi = G.pos[name]; if (gi === undefined){ status('“' + name + '” is detected in fewer than 3 cells, so it is not in the viewer.'); return Promise.resolve(null); }
+  status('Loading ' + name + '…');
+  return loadChunk(G.chunk[gi]).then(u => {
+    const d = decode(u, G.off[gi], G.n[gi]); const cb = new Float32Array(N), ca = new Float32Array(N), vb = new Float32Array(N), va = new Float32Array(N); const nz = [];
+    for (let i = 0; i < d.idx.length; i++){ const c = d.idx[i], b = d.b[i], a = Math.max(0, b - d.rm[i]); cb[c] = b; ca[c] = a;
+      vb[c] = Math.log1p(1e3*b/Math.max(SB[c],1)); nz.push(vb[c]); if (a >= 0.05){ va[c] = Math.log1p(1e3*a/Math.max(SA[c],1)); nz.push(va[c]); } }
+    nz.sort((p,q) => p-q); const vmax = nz.length ? nz[Math.min(nz.length-1, Math.floor(nz.length*0.995))] : 1;
+    GENE = {name, gi, cb, ca, vb, va, vmax: vmax || 1}; GENE.stats = geneStats(GENE); status(''); return GENE; }); }
+function geneStats(g){
+  const K = NCL, mb = new Float64Array(K), ma = new Float64Array(K), db = new Float64Array(K), da = new Float64Array(K), n = new Float64Array(K), tb = [0,0,0,0], ta = [0,0,0,0];
+  for (let i = 0; i < N; i++){ const c = CL[i]; n[c]++; mb[c] += g.vb[i]; ma[c] += g.va[i]; if (g.cb[i] > 0) db[c]++; if (g.ca[i] >= 0.5) da[c]++; tb[CH[i]] += g.cb[i]; ta[CH[i]] += g.ca[i]; }
+  const rows = []; for (let c = 0; c < K; c++) rows.push({c, n:n[c], mb:mb[c]/Math.max(n[c],1), ma:ma[c]/Math.max(n[c],1), db:db[c]/Math.max(n[c],1), da:da[c]/Math.max(n[c],1), rem: mb[c] > 0 ? 100*(1 - ma[c]/mb[c]) : 0});
+  return {rows, tb, ta}; }
+
+Promise.all([getJSON('data/meta.json'), getJSON('data/cells.json'), getJSON('data/genes.json')]).then(([m, c, g]) => {
+  META = m; G = g; N = c.x.length; NCL = m.clusters.length; CT = Uint8Array.from(m.clusters.map(k => k.ct));
+  X = Float32Array.from(c.x); Y = Float32Array.from(c.y); UX = Float32Array.from(c.ux); UY = Float32Array.from(c.uy); CL = Uint8Array.from(c.cl); CH = Uint8Array.from(c.ch);
+  NB = Float32Array.from(c.nb); NA = Float32Array.from(c.na); SB = NB; SA = NA; TB = Float32Array.from(c.tb); RD = Float32Array.from(c.rd); MT = Float32Array.from(c.mt); MTC = Float32Array.from(c.mtc);
+  RANGE = CHIPNAME.map((_, k) => { let s = -1, e = -1; for (let i = 0; i < N; i++) if (CH[i] === k){ if (s < 0) s = i; e = i + 1; } return [s, e]; });
+  G.pos = {}; G.names.forEach((x,i) => G.pos[x] = i); G.lower = G.names.map(x => (x + ' ' + (G.desc[x] || '')).toLowerCase());
+  setup(); status('');
+}).catch(e => status('Could not load the data: ' + e.message));
+
+/* ---------- views ---------- */
+function View(el_, side){ this.el = el_; this.side = side; this.cv = el_.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); }
+let VL, VR;
+function panelSpec(v){
+  const L = S.layout; let mode = S.mode, variant = S.variant, space = 'tissue';
+  if (L === 'tu') space = v.side === 'L' ? 'tissue' : 'umap';
+  if (L === 'ba' || L === 'bau'){ space = L === 'ba' ? 'tissue' : 'umap'; variant = v.side === 'L' ? 'b' : 'a'; }
+  if (mode === 'gene' && !GENE) mode = 'ctype'; if (mode === 'score' && !SCORE) mode = 'ctype';
+  return {mode, variant, space}; }
+function bounds(space){ const [s, e] = RANGE[S.chip]; let b = [Infinity,-Infinity,Infinity,-Infinity];
+  if (space === 'tissue'){ const m = META.images[CHIPNAME[S.chip]]; return [m.x0, m.x0 + m.w*m.um_per_px, m.y0, m.y0 + m.h*m.um_per_px]; }
+  for (let i = s; i < e; i++){ b[0] = Math.min(b[0],UX[i]); b[1] = Math.max(b[1],UX[i]); b[2] = Math.min(b[2],UY[i]); b[3] = Math.max(b[3],UY[i]); }
+  const px = (b[1]-b[0])*0.04, py = (b[3]-b[2])*0.04; return [b[0]-px, b[1]+px, b[2]-py, b[3]+py]; }
+function fitSpace(space, v){ const r = v.el.getBoundingClientRect(), b = bounds(space), tf = TF[space];
+  const k = Math.min(r.width/(b[1]-b[0]), r.height/(b[3]-b[2])); tf.k = k; tf.k0 = k; tf.x = (r.width - (b[0]+b[1])*k)/2;
+  tf.y = space === 'tissue' ? (r.height - (b[2]+b[3])*k)/2 : (r.height + (b[2]+b[3])*k)/2; }
+function fitAll(){ fitSpace(panelSpec(VL).space, VL); if (panelSpec(VR).space !== panelSpec(VL).space) fitSpace(panelSpec(VR).space, VR); }
+const scr = (sp, i) => { const t = TF[sp]; return sp === 'tissue' ? [t.x + X[i]*t.k, t.y + Y[i]*t.k] : [t.x + UX[i]*t.k, t.y - UY[i]*t.k]; };
+function rawVal(i, mode, variant){
+  if (mode === 'gene') return variant === 'b' ? GENE.vb[i] : GENE.va[i];
+  if (mode === 'umi') return Math.log10(Math.max(variant === 'b' ? NB[i] : NA[i], 1));
+  if (mode === 'mito') return variant === 'b' ? MT[i] : MTC[i];
+  if (mode === 'rem') return 100 * (1 - SA[i]/Math.max(SB[i],1));
+  if (mode === 'score') return SCORE[S.stype*N + i]/31.875 - 2;
+  return 0; }
+function contMode(){ const m = [panelSpec(VL), panelSpec(VR)].map(x => x.mode).find(x => !isCat(x)); return m || null; }
+function computeRange(){
+  const mode = VL ? contMode() : null; CR = null;
+  if (mode){ const vars = ONEV(mode) ? ['a'] : (S.layout === 'tu' ? [S.variant] : ['b', 'a']), vals = [], [s0, e0] = RANGE[S.chip];
+    for (const va of vars) for (let i = s0; i < e0; i++){ const v = rawVal(i, mode, va); if (mode === 'gene' && !(v > 0)) continue; vals.push(v); }
+    vals.sort((a, b) => a - b);
+    const q = p => vals.length ? vals[Math.min(vals.length - 1, Math.max(0, Math.round(p/100*(vals.length - 1))))] : 0;
+    const lo = q(Math.min(S.pmin, S.pmax)); let hi = q(Math.max(S.pmin, S.pmax)); if (!(hi > lo)) hi = lo + 1e-6;
+    const inR = va => { let k = 0; for (let i = s0; i < e0; i++){ const v = rawVal(i, mode, va); if (mode === 'gene' && !(v > 0)) continue; if (v >= lo && v <= hi) k++; } return k; };
+    CR = {mode, lo, hi, n: vals.length, total: e0 - s0, cnt: {b: ONEV(mode) ? null : inR('b'), a: inR('a')}}; }
+  $('ctl-range').hidden = !CR; $('p-read').textContent = CR ? '= ' + fmtVal(CR.mode, CR.lo) + ' to ' + fmtVal(CR.mode, CR.hi) : '';
+  const c = $('p-count'); c.textContent = '';
+  if (CR){ const pc = k => fmt(k) + ' of ' + fmt(CR.total) + ' cells (' + fmt(100*k/CR.total, 1) + '%)';
+    c.textContent = (ONEV(CR.mode) || S.layout === 'tu') ? 'In range: ' + pc(CR.cnt[ONEV(CR.mode) ? 'a' : S.variant]) : 'In range: before ' + pc(CR.cnt.b) + '; after SPARKLE ' + pc(CR.cnt.a); } }
+function fmtVal(mode, v){ return mode === 'score' ? fmt(v, 1) + ' SD' : mode === 'gene' ? fmt(v, 2) : mode === 'umi' ? fmt(Math.pow(10, v)) + ' transcripts' : fmt(v, 1) + '%'; }
+function shown(i, sp){ if (!S.hide || isCat(sp.mode) || !CR) return true; const v = rawVal(i, sp.mode, sp.variant); if (sp.mode === 'gene' && !(v > 0)) return false; return v >= CR.lo && v <= CR.hi; }
+function draw(v){
+  if (!N) return; const r = v.el.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(r.width), h = Math.round(r.height);
+  if (v.cv.width !== w*dpr || v.cv.height !== h*dpr){ v.cv.width = w*dpr; v.cv.height = h*dpr; }
+  const ctx = v.ctx, sp = panelSpec(v), tf = TF[sp.space]; if (!isCat(sp.mode) && (!CR || CR.mode !== sp.mode)) computeRange(); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha = 1; ctx.fillStyle = css.stage; ctx.fillRect(0,0,w,h);
+  if (sp.space === 'tissue'){
+    const m = META.images[CHIPNAME[S.chip]];
+    if (S.bg === 'img' && IMG[S.chip]){ ctx.imageSmoothingEnabled = true; ctx.drawImage(IMG[S.chip], tf.x + m.x0*tf.k, tf.y + m.y0*tf.k, m.w*m.um_per_px*tf.k, m.h*m.um_per_px*tf.k); }
+    if (S.bg === 'oom' && TILES[CHIPNAME[S.chip]]){ const T = TILES[CHIPNAME[S.chip]], sz = Math.max(1, 25*tf.k), lev = new Map();
+      for (let i = 0; i < T.v.length; i++){ const t = Math.log10(1 + T.v[i]) / OOM_LOG; const col = rampAt(t); let a = lev.get(col); if (!a){ a = []; lev.set(col, a); } a.push(i); }
+      ramp.forEach(col => { const a = lev.get(col); if (!a) return; ctx.fillStyle = col; ctx.beginPath(); for (const i of a){ const sx = tf.x + T.x[i]*tf.k, sy = tf.y + T.y[i]*tf.k; if (sx > w || sy > h || sx + sz < 0 || sy + sz < 0) continue; ctx.rect(sx, sy, sz + 0.3, sz + 0.3); } ctx.fill(); }); } }
+  const rad = sp.space === 'tissue' ? Math.max(0.7, Math.min(14, 5*tf.k*S.size)) : S.size * Math.max(1, Math.min(7, 1.1*Math.sqrt(tf.k/tf.k0)));
+  const [s0, e0] = RANGE[S.chip]; const layers = new Map(), dim = [];
+  const put = (col, i) => { let a = layers.get(col); if (!a){ a = []; layers.set(col, a); } a.push(i); };
+  for (let i = s0; i < e0; i++){
+    if (isCat(sp.mode)){ if (sp.mode === 'cluster' ? (S.iso >= 0 && CL[i] !== S.iso) : (S.isoT >= 0 && CT[CL[i]] !== S.isoT)) dim.push(i); else put(catCol(i, sp.mode), i); }
+    else { const v = rawVal(i, sp.mode, sp.variant);
+      if (sp.mode === 'gene' && !(v > 0)){ if (!S.hide) dim.push(i); continue; }
+      if (S.hide && (v < CR.lo || v > CR.hi)) continue;
+      put(rampAt(Math.max(0.001, Math.min(0.999, (v - CR.lo)/(CR.hi - CR.lo)))), i); } }
+  const dot = (list, col, alpha) => { ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.beginPath();
+    for (const i of list){ const [sx, sy] = scr(sp.space, i); if (sx < -10 || sy < -10 || sx > w+10 || sy > h+10) continue; ctx.moveTo(sx + rad, sy); ctx.arc(sx, sy, rad, 0, 6.2832); } ctx.fill(); };
+  const dimAlpha = sp.space === 'tissue' && S.bg !== 'none' ? 0.35 : Math.min(1, S.op);
+  if (dim.length) dot(dim, css.zero, dimAlpha);
+  if (isCat(sp.mode)){ const all = []; layers.forEach(l => l.forEach(i => all.push(i))); all.sort((a,b) => ((a*2654435761)>>>0) - ((b*2654435761)>>>0));
+    const byCol = new Map(); for (const i of all){ const col = catCol(i, sp.mode); let a = byCol.get(col); if (!a){ a = []; byCol.set(col, a); } a.push(i); }
+    for (let k = 0; ; k += 500){ let any = false; byCol.forEach((l, col) => { if (k < l.length){ any = true; dot(l.slice(k, k+500), col, S.op); } }); if (!any) break; } }
+  else ramp.forEach(col => { if (layers.has(col)) dot(layers.get(col), col, S.op); });
+  ctx.globalAlpha = 1;
+  if (isCat(sp.mode) && sp.space === 'umap'){ ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    META.clusters.forEach(c => { if (!c.cnt[S.chip] || (sp.mode === 'cluster' ? (S.iso >= 0 && c.id !== S.iso) : (S.isoT >= 0 && c.ct !== S.isoT))) return; const sx = tf.x + c.u[0]*tf.k, sy = tf.y - c.u[1]*tf.k; if (sx < 0 || sy < 0 || sx > w || sy > h) return;
+      ctx.lineWidth = 3; ctx.strokeStyle = css.stage; ctx.strokeText(String(c.id), sx, sy); ctx.fillStyle = css.ink; ctx.fillText(String(c.id), sx, sy); }); }
+  if (sp.space === 'tissue'){ const bar = niceBar(120/tf.k), px = bar*tf.k; ctx.fillStyle = S.bg === 'img' ? '#ffffff' : css.ink; ctx.fillRect(12, h-18, px, 3); ctx.font = '11px Inter, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(bar >= 1000 ? (bar/1000) + ' mm' : bar + ' µm', 12, h-24); } }
+function catCol(i, mode){ return mode === 'ctype' ? TCOL[CT[CL[i]]] : PAL[CL[i] % PAL.length]; }
+function niceBar(um){ const s = [10,20,50,100,200,500,1000,2000]; return s.find(x => x >= um*0.6) || 2000; }
+function redraw(){ if (VL){ draw(VL); draw(VR); } }
+function heads(){
+  const name = sp => ({cluster:'Clusters', ctype:'Putative cell types', score:'Score: ' + META.scoreTypes[S.stype].name, gene: GENE ? GENE.name : 'Gene', umi:'Transcripts per cell (rRNA and mitochondrial genes not counted)', mito:'Mitochondrial share', rem:'Share removed by SPARKLE'}[sp.mode]);
+  const vn = x => x === 'b' ? 'before' : 'SPARKLE';
+  [[VL,'left'],[VR,'right']].forEach(([v, s]) => { const sp = panelSpec(v); let t = sp.space === 'tissue' ? 'Sections, ' + SNAME[S.chip] + ' (chip ' + CHIPNAME[S.chip] + ')' : 'UMAP, ' + SNAME[S.chip];
+    if (S.layout !== 'tu') t = (v.side === 'L' ? 'Before correction' : 'After SPARKLE') + (sp.space === 'umap' ? ', UMAP' : '');
+    $('ph-' + s).textContent = t;
+    let sub = name(sp) + ((sp.mode === 'gene' || sp.mode === 'umi' || sp.mode === 'mito') && S.layout === 'tu' ? ', ' + vn(sp.variant) : '');
+    if (CR && sp.mode === CR.mode){ const k = CR.cnt[ONEV(sp.mode) ? 'a' : sp.variant]; sub += ' · ' + fmt(k) + ' of ' + fmt(CR.total) + ' cells in range'; }
+    $('ph-' + s + '-sub').textContent = sub; });
+  $('ctl-counts').hidden = S.layout !== 'tu'; $('ctl-score').hidden = S.mode !== 'score'; }
+
+/* ---------- interaction ---------- */
+function attach(v){
+  let drag = null; const e0 = v.el;
+  e0.addEventListener('wheel', e => { e.preventDefault(); const r = e0.getBoundingClientRect(); zoomAt(panelSpec(v).space, e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY*0.0015)); }, {passive:false});
+  e0.addEventListener('pointerdown', e => { if (e.target.closest('.zoom')) return; const tf = TF[panelSpec(v).space]; drag = {x:e.clientX, y:e.clientY, tx:tf.x, ty:tf.y}; e0.setPointerCapture(e.pointerId); e0.classList.add('drag'); hideTip(); });
+  e0.addEventListener('pointermove', e => { if (drag){ const tf = TF[panelSpec(v).space]; tf.x = drag.tx + e.clientX - drag.x; tf.y = drag.ty + e.clientY - drag.y; redraw(); } else tip(v, e); });
+  e0.addEventListener('pointerup', () => { drag = null; e0.classList.remove('drag'); });
+  e0.addEventListener('pointerleave', hideTip);
+  e0.querySelectorAll('.zoom button').forEach(b => b.addEventListener('click', () => { const r = e0.getBoundingClientRect(), sp = panelSpec(v).space; if (b.dataset.z === 'fit') fitSpace(sp, v); else zoomAt(sp, r.width/2, r.height/2, b.dataset.z === 'in' ? 1.6 : 1/1.6); redraw(); })); }
+function zoomAt(space, sx, sy, f){ const tf = TF[space], k = Math.max(tf.k0*0.5, Math.min(tf.k0*(space === 'tissue' ? 120 : 40), tf.k*f)); f = k/tf.k; tf.x = sx - (sx - tf.x)*f; tf.y = sy - (sy - tf.y)*f; tf.k = k; redraw(); }
+let tipEl = null; function hideTip(){ if (tipEl){ tipEl.remove(); tipEl = null; } }
+function tip(v, e){
+  const r = v.el.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, sp = panelSpec(v);
+  const [s0, e1] = RANGE[S.chip]; let best = -1, bd = 64;
+  for (let i = s0; i < e1; i++){ if (!shown(i, sp)) continue; const [x, y] = scr(sp.space, i); const d = (x-sx)**2 + (y-sy)**2; if (d < bd){ bd = d; best = i; } }
+  hideTip(); if (best < 0) return;
+  const c = META.clusters[CL[best]]; tipEl = el('div', 'tip');
+  const line = (t, k) => { const s = el(k ? 'span' : 'b', k ? 'k' : '', t); tipEl.appendChild(s); tipEl.appendChild(document.createElement('br')); };
+  if (GENE) line(GENE.name + ': ' + fmt(GENE.cb[best]) + ' before / ' + fmt(GENE.ca[best], 1) + ' after SPARKLE', false);
+  line('C' + c.id + ' · ' + c.label + (c.ct !== 20 ? ' (' + c.conf + ')' : ''), !!GENE);
+  if (SCORE && S.mode === 'score') line(META.scoreTypes[S.stype].name + ' score: ' + fmt(rawVal(best, 'score', 'a'), 1) + ' SD', true);
+  line(fmt(NB[best]) + ' / ' + fmt(NA[best], 0) + ' transcripts without rRNA and mitochondrial genes (before / after)', true);
+  line(fmt(TB[best]) + ' transcripts in all, ' + fmt(RD[best], 0) + '% rRNA', true);
+  line('Removed by SPARKLE (without rRNA and mitochondrial genes): ' + fmt(100*(1 - SA[best]/Math.max(SB[best],1)), 1) + '%', true);
+  line('Mitochondrial share ' + fmt(MT[best],1) + '% before, ' + fmt(MTC[best],1) + '% after', true);
+  line('Position ' + fmt(X[best]) + ', ' + fmt(Y[best]) + ' µm', true);
+  v.el.appendChild(tipEl); const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(4, Math.min(r.width - tw - 4, sx + 14)) + 'px'; tipEl.style.top = Math.max(4, Math.min(r.height - th - 4, sy + 14)) + 'px'; }
+
+/* ---------- side panel ---------- */
+function setIso(c){ S.iso = S.iso === c ? -1 : c; renderLegend(); renderTables(); redraw(); }
+function setIsoT(t){ S.isoT = S.isoT === t ? -1 : t; renderLegend(); redraw(); }
+function renderLegend(){
+  const box = $('card-legend'); box.textContent = '';
+  if (S.mode === 'cluster'){
+    box.appendChild(el('h3', '', 'Clusters, ' + SNAME[S.chip] + ' (click to highlight)'));
+    const lg = el('div', 'lg'); META.clusters.forEach(c => { if (!c.cnt[S.chip]) return; const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.iso === c.id ? 'true' : 'false');
+      const sw = el('span', 'sw'); sw.style.background = PAL[c.id % PAL.length]; b.appendChild(sw); b.appendChild(el('b', 'num', 'C' + c.id)); b.appendChild(el('span', '', c.label)); b.appendChild(el('span', '', fmt(c.cnt[S.chip])));
+      b.addEventListener('click', () => setIso(c.id)); lg.appendChild(b); }); box.appendChild(lg); return; }
+  box.appendChild(el('h3', '', 'Putative cell types, ' + SNAME[S.chip] + ' (click to highlight)'));
+  const lg = el('div', 'lg'); let cls = '';
+  META.types.forEach(t => { if (!t.cnt[S.chip]) return;
+    if (t.cls !== cls){ cls = t.cls; const h = el('div', 'muted', cls); h.style.cssText = 'font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin:6px 6px 2px'; lg.appendChild(h); }
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.isoT === t.id ? 'true' : 'false'); b.title = 'Clusters ' + t.clusters.map(k => 'C' + k).join(', ');
+    const sw = el('span', 'sw'); sw.style.background = TCOL[t.id]; b.appendChild(sw); b.appendChild(el('b', 'num', t.clusters.length + ' cl')); b.appendChild(el('span', '', t.name)); b.appendChild(el('span', '', fmt(t.cnt[S.chip])));
+    b.addEventListener('click', () => setIsoT(t.id)); lg.appendChild(b); });
+  box.appendChild(lg); box.appendChild(el('p', 'muted', 'Working calls from marker genes, position and the single-cell match; see the Cell types table for the evidence and confidence of each.')); }
+function renderKey(){
+  const box = $('card-key'), modes = [panelSpec(VL), panelSpec(VR)]; box.textContent = '';
+  const cont = modes.map(m => m.mode).find(m => !isCat(m)), tis = modes.some(m => m.space === 'tissue');
+  box.hidden = !cont && !(tis && S.bg === 'oom'); if (box.hidden) return;
+  if (cont){ const t = {gene: (GENE ? GENE.name : '') + ', log1p(transcripts per 1,000)', umi:'Transcripts per cell without rRNA and mitochondrial genes (log scale)', mito:'Mitochondrial share of transcripts (rRNA genes not counted)', rem:'Share of a cell\'s transcripts removed (rRNA and mitochondrial genes not counted)', score: META.scoreTypes[S.stype].name + ': marker score, SD from the mean of all cells'}[cont];
+    box.appendChild(el('h3', '', t)); box.appendChild(el('div', 'ramp')); const rl = el('div', 'rampl');
+    if (!CR || CR.mode !== cont) computeRange();
+    rl.appendChild(el('span', '', (S.hide ? '' : '≤ ') + fmtVal(cont, CR.lo))); rl.appendChild(el('span', '', (S.hide ? '' : '≥ ') + fmtVal(cont, CR.hi))); box.appendChild(rl);
+    box.appendChild(el('p', 'muted', 'Range: percentiles ' + fmt(Math.min(S.pmin, S.pmax), 1) + ' to ' + fmt(Math.max(S.pmin, S.pmax), 1) + ' of the ' + fmt(CR.n) + ' values on ' + SNAME[S.chip] + (cont === 'gene' ? ' (cells with the gene detected)' : '') + (S.layout !== 'tu' && !ONEV(cont) ? ', before and after pooled so both panels share one scale' : '') + '. ' + (cont === 'gene' ? 'Grey: not detected. ' : '') + (S.hide ? 'Cells outside the range are hidden.' : 'Cells outside the range take the end colors.') + (cont === 'score' ? ' The score sums a cell\'s SPARKLE counts over the ' + META.scoreTypes[S.stype].nm + ' most specific single-cell markers of this cell type. Single cells here carry few transcripts, so read the score as a regional pattern, not a call for each cell.' : ''))); }
+  if (tis && S.bg === 'oom'){ box.appendChild(el('h3', '', 'Section background: out-of-mask transcripts per 25 µm square, all genes including rRNA')); box.appendChild(el('div', 'ramp')); const rl = el('div', 'rampl'); rl.appendChild(el('span', '', '0')); rl.appendChild(el('span', '', '≥ ' + fmt(Math.pow(10, OOM_LOG)))); box.appendChild(rl); } }
+function renderGeneCard(){
+  const box = $('card-gene'); box.textContent = ''; box.hidden = !GENE; if (!GENE) return;
+  const g = GENE, gi = g.gi, name = g.name, desc = G.desc[name];
+  box.appendChild(el('div', 'gname', name));
+  box.appendChild(el('div', 'gdesc' + (desc ? '' : ' muted'), desc || 'Uncharacterized in the RefSeq annotation.'));
+  if (/^LOC\d+$/.test(name)){ const a = el('a', '', 'NCBI Gene ' + name.slice(3)); a.href = 'https://www.ncbi.nlm.nih.gov/gene/' + name.slice(3); a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
+  const rows = g.stats.rows, top = rows.slice().sort((p,q) => q.ma - p.ma);
+  const pills = el('div', 'pills'); pills.appendChild(el('span', 'pill on', 'Highest in C' + top[0].c));
+  CHIPNAME.forEach((c, k) => { const r2 = G.fit[c].r2[gi]; pills.appendChild(el('span', 'pill' + (r2 !== null && r2 >= 0.01 ? ' on' : ''), SNAME[k] + ': ' + (r2 === null ? 'not fitted' : r2 >= 0.01 ? 'corrected, R² ' + fmt(r2, 2) : 'unchanged, R² ' + fmt(Math.abs(r2) < 0.005 ? 0 : r2, 2)))); });
+  if (G.excl.includes(name)) pills.appendChild(el('span', 'pill', 'left out of normalization and clustering'));
+  box.appendChild(pills);
+  const kv = el('div', 'kv'), row = (k, v) => { kv.appendChild(el('span', '', k)); kv.appendChild(el('span', 'num', v)); };
+  CHIPNAME.forEach((c, k) => { const b = g.stats.tb[k], a = g.stats.ta[k]; row(SNAME[k] + ', before → after', fmt(b) + ' → ' + fmt(a)); row(SNAME[k] + ' removed', b ? fmt(100*(1 - a/b), 1) + '%' : 'n/a'); });
+  box.appendChild(kv);
+  box.appendChild(el('h3', '', 'Mean expression in the top clusters'));
+  const key = el('div', 'key'); key.innerHTML = '<span><i style="background:var(--g0)"></i>before</span><span><i style="background:var(--s2)"></i>SPARKLE</span>'; box.appendChild(key);
+  const bars = el('div', 'bars'), mx = Math.max(1e-9, ...top.slice(0,8).map(r => Math.max(r.mb, r.ma)));
+  top.slice(0,8).forEach(r => { const b = el('div', 'bar'), bl = el('div', 'bl'); bl.appendChild(el('span', '', 'C' + r.c + ' ' + META.clusters[r.c].label)); bl.appendChild(el('span', 'num', fmt(r.mb,2) + ' / ' + fmt(r.ma,2)));
+    const tr = el('div', 'tr'), ib = el('i', 'b'), ia = el('i', 'a'); ib.style.width = (100*r.mb/mx) + '%'; ia.style.width = (100*r.ma/mx) + '%'; tr.appendChild(ib); tr.appendChild(ia); b.appendChild(bl); b.appendChild(tr); bars.appendChild(b); });
+  box.appendChild(bars);
+  box.appendChild(el('p', 'muted', 'Means of log1p(transcripts per 1,000) over the four chips; sizes exclude rRNA and mitochondrial genes.')); }
+
+/* ---------- gene search ---------- */
+function setupSearch(){
+  const inp = $('gene-input'), sg = $('gene-sugg'); let items = [], on = -1;
+  const close = () => { sg.hidden = true; inp.setAttribute('aria-expanded','false'); on = -1; };
+  const show = () => { const q = inp.value.trim().toLowerCase(); sg.textContent = ''; items = [];
+    if (q.length < 2){ close(); return; }
+    for (let i = 0; i < G.names.length && items.length < 40; i++) if (G.lower[i].includes(q)) items.push(i);
+    items.sort((a,b) => (G.lower[a].startsWith(q) ? 0 : 1) - (G.lower[b].startsWith(q) ? 0 : 1) || G.tb[b] - G.tb[a]);
+    if (!items.length) sg.appendChild(el('div', 'muted', 'No match among the ' + fmt(G.names.length) + ' genes in the viewer.'));
+    items.forEach(i => { const b = el('button'); b.type = 'button'; b.setAttribute('role','option'); b.appendChild(el('i', '', G.names[i])); b.appendChild(el('span', '', (G.desc[G.names[i]] || '') + ' · ' + fmt(G.n[i]) + ' cells'));
+      b.addEventListener('mousedown', e => { e.preventDefault(); pick(G.names[i]); }); sg.appendChild(b); });
+    sg.hidden = false; inp.setAttribute('aria-expanded','true'); };
+  inp.addEventListener('input', show); inp.addEventListener('focus', show); inp.addEventListener('blur', () => setTimeout(close, 120));
+  inp.addEventListener('keydown', e => { const bs = sg.querySelectorAll('button'); if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if (!bs.length) return; on = (on + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; bs.forEach((b,k) => b.classList.toggle('on', k === on)); bs[on].scrollIntoView({block:'nearest'}); }
+    else if (e.key === 'Enter'){ e.preventDefault(); if (on >= 0 && items[on] !== undefined) pick(G.names[items[on]]); else if (items.length) pick(G.names[items[0]]); else if (G.pos[inp.value.trim()] !== undefined) pick(inp.value.trim()); }
+    else if (e.key === 'Escape') close(); });
+  const ch = $('chips'); CHIPS.forEach(([g, t]) => { if (G.pos[g] === undefined) return; const b = el('button', '', t); b.type = 'button'; b.title = g; b.addEventListener('click', () => pick(g)); ch.appendChild(b); }); }
+function pick(name){ $('gene-input').value = name; $('gene-sugg').hidden = true;
+  loadGene(name).then(g => { if (!g) return; if (S.mode !== 'gene'){ S.mode = 'gene'; segSet('seg-mode', 'gene'); renderLegend(); } refresh(); if (S.deView === 'gene') renderDE(); }).catch(e => status('Could not load ' + name + ': ' + e.message)); }
+
+/* ---------- controls ---------- */
+function segSet(id, v){ $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v) ? 'true' : 'false')); }
+function seg(id, fn){ $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { segSet(id, b.dataset.v); fn(b.dataset.v); })); }
+function refresh(){ computeRange(); heads(); renderKey(); renderGeneCard(); redraw(); }
+function setChip(k){ S.chip = k; S.iso = -1; S.isoT = -1; segSet('seg-chip', k); fitAll(); renderLegend(); refresh(); loadImage(k).then(redraw).catch(e => status('Could not load the ssDNA image: ' + e.message)); if (S.bg === 'oom') loadTiles(k).then(redraw).catch(e => status('Could not load the out-of-mask map: ' + e.message)); }
+function setup(){
+  readCss(); buildRamp();
+  VL = new View($('cv-left'), 'L'); VR = new View($('cv-right'), 'R'); attach(VL); attach(VR);
+  seg('seg-chip', v => setChip(+v));
+  seg('seg-mode', v => { if (v === 'gene' && !GENE){ status('Search for a gene or pick one of the suggestions first.'); segSet('seg-mode', S.mode); return; }
+    if (v === 'score' && !SCORE){ loadScores().then(() => { S.mode = 'score'; renderLegend(); refresh(); }).catch(e => { status('Could not load the scores: ' + e.message); segSet('seg-mode', S.mode); }); return; }
+    S.mode = v; renderLegend(); refresh(); });
+  const st = $('score-type'); META.scoreTypes.forEach((t, i) => { const o = el('option', '', t.name); o.value = i; st.appendChild(o); }); st.addEventListener('change', () => { S.stype = +st.value; refresh(); });
+  seg('seg-layout', v => { S.layout = v; fitAll(); refresh(); });
+  seg('seg-var', v => { S.variant = v; refresh(); });
+  seg('seg-bg', v => { S.bg = v; renderKey(); redraw(); if (v === 'oom') loadTiles(S.chip).then(redraw).catch(e => status('Could not load the out-of-mask map: ' + e.message)); });
+  seg('seg-de', v => { S.deView = v; renderDE(); });
+  const setP = () => { const c = x => Math.max(0, Math.min(100, Number.isFinite(x) ? x : 0)); S.pmin = c(parseFloat($('p-min').value)); S.pmax = c(parseFloat($('p-max').value)); computeRange(); heads(); renderKey(); redraw(); };
+  $('p-min').addEventListener('change', setP); $('p-max').addEventListener('change', setP); $('p-min').addEventListener('input', setP); $('p-max').addEventListener('input', setP);
+  $('p-hide').addEventListener('change', e => { S.hide = e.target.checked; renderKey(); redraw(); });
+  $('p-reset').addEventListener('click', () => { $('p-min').value = 0; $('p-max').value = 99; $('p-hide').checked = false; S.hide = false; setP(); });
+  $('pt-size').addEventListener('input', e => { S.size = +e.target.value; redraw(); });
+  $('pt-op').addEventListener('input', e => { S.op = +e.target.value; redraw(); });
+  setupSearch(); renderStatic(); renderTables(); renderDE();
+  const ro = new ResizeObserver(() => { fitAll(); redraw(); }); ro.observe($('cv-left'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readCss(); buildRamp(); redraw(); drawLam(); });
+  new MutationObserver(() => { readCss(); buildRamp(); redraw(); drawLam(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  setChip(0); }
+
+/* ---------- static sections ---------- */
+function rng(arr, d, suf){ const v = arr.filter(x => x !== null && x !== undefined); const lo = Math.min(...v), hi = Math.max(...v); return (lo.toFixed(d) === hi.toFixed(d) ? fmt(lo, d) : fmt(lo, d) + ' to ' + fmt(hi, d)) + (suf || ''); }
+function renderStatic(){
+  const C = CHIPNAME.map(c => META.chip[c]), D = C.map(c => c.diag);
+  const t = $('tiles'); t.textContent = '';
+  const nType = META.types.filter(x => x.n && x.id !== 20).length, labeled = META.clusters.filter(c => c.ct !== 20);
+  [[fmt(C.reduce((a, c) => a + c.kept, 0)), 'cells kept, 4 chips'], [fmt(G.names.length), 'genes detected in ≥3 cells'], [String(NCL), 'Leiden clusters'], [String(nType), 'putative cell types'],
+   [rng(C.map(c => c.rd_obs), 0, '%'), 'of in-mask transcripts are rRNA'], [rng(C.map(c => c.pct_in_excl), 0, '%'), 'of other transcripts fall inside cell masks'],
+   [D.map(d => d.lambda_um).filter((v, i, a) => a.indexOf(v) === i).join(' / ') + ' µm', 'selected λ, all chips'], [rng(C.map(c => c.pct_removed_excl), 0, '%'), 'removed by SPARKLE, without rRNA and mitochondrial genes']]
+    .forEach(x => { const d = el('div', 'tile'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); t.appendChild(d); });
+  $('leak-finding').innerHTML = 'Yes, although much of the out-of-mask signal on these chips is a chip-wide background. In the analyzed region of each chip, <b>' + rng(C.map(c => 100 - c.pct_out), 0, '%') + '</b> of all transcripts fall inside the cell masks. rRNA (the rDNA-locus genes LOC123469324, LOC123469325 and LOC123469326, and other annotated rRNA genes) makes up ' + rng(C.map(c => c.rd_region), 0, '%') + ' of the transcripts in the region and ' + rng(C.map(c => c.rd_obs), 0, '%') + ' of those inside masks. Without rRNA and mitochondrial genes, <b>' + rng(C.map(c => c.pct_in_excl), 0, '%') + '</b> of transcripts are inside masks. Out-of-mask counts track the expression of nearby cells for about half of the genes (' + rng(D.map(d => 100*d.n_genes_corrected/d.n_genes), 0, '%') + ' pass SPARKLE\'s R² ≥ 0.01 gate). SPARKLE removed ' + rng(C.map(c => c.pct_removed), 0, '%') + ' of in-mask transcripts in all and <b>' + rng(C.map(c => c.pct_removed_excl), 0, '%') + '</b> of those that are neither rRNA nor mitochondrial. The fitted decay length was ' + D.map(d => d.lambda_um).filter((v, i, a) => a.indexOf(v) === i).join(' and ') + ' µm on every chip, the top of the search grid, so the out-of-mask signal is broad and regional, not a short-range halo around each cell. Marker genes became slightly more confined to their clusters, at the cost of some signal in their own cells (table below).';
+  const hd = ['Sample (chip)','Cells (SAW, kept)','Transcripts in region','Inside cell masks','rRNA share inside masks','Inside masks, without rRNA and mito','λ','Genes corrected','Removed, all genes','Removed, without rRNA and mito','Median per cell, before','Median, after','Median genes per cell','Median mitochondrial share, before','After'];
+  $('t-chip').innerHTML = '<thead><tr>' + hd.map((h,i) => '<th' + (i ? ' class="n"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + CHIPNAME.map((c, k) => { const x = C[k], d = D[k]; return '<tr><td>' + esc(SNAME[k]) + ' (' + esc(c) + ')</td>' +
+    [fmt(d.n_cells_cellbin) + ' / ' + fmt(x.kept), fmt(d.region_counts/1e6,1) + ' M', fmt(100 - x.pct_out,1) + '%', fmt(x.rd_obs,1) + '%', fmt(x.pct_in_excl,1) + '%', d.lambda_um + ' µm', fmt(d.n_genes_corrected) + ' of ' + fmt(d.n_genes), fmt(x.pct_removed,1) + '%', fmt(x.pct_removed_excl,1) + '%', fmt(x.med_m_obs), fmt(x.med_m_sp), fmt(x.med_genes), fmt(x.mt_med_b,1) + '%', fmt(x.mt_med_a,1) + '%'].map(v => '<td class="n">' + esc(v) + '</td>').join('') + '</tr>'; }).join('') + '</tbody>';
+  const r2r = a => { const v = a.filter(x => x !== null && x !== undefined && !Number.isNaN(x)); return v.length ? rng(v, 2) : 'n/a'; };
+  $('t-rem').innerHTML = '<thead><tr><th>Gene</th><th>Description</th><th class="n">Before</th><th class="n">After</th><th class="n">Removed</th><th class="n">R², range across chips</th></tr></thead><tbody>' +
+    META.toprem.slice(0, 30).map(r => '<tr><td><button type="button" class="gene" data-g="' + esc(r.gene) + '">' + esc(r.gene) + '</button></td><td>' + esc(G.desc[r.gene] || 'uncharacterized') + '</td><td class="n">' + fmt(r.before) + '</td><td class="n">' + fmt(r.after) + '</td><td class="n">' + fmt(r.pct,1) + '%</td><td class="n">' + r2r(r.r2) + '</td></tr>').join('') + '</tbody>';
+  $('t-conf').innerHTML = '<thead><tr><th>Cluster</th><th>Marker genes</th><th class="n">In source, before</th><th class="n">In source, after</th><th class="n">Kept in source</th><th class="n">Other cells with the markers, before</th><th class="n">After</th></tr></thead><tbody>' +
+    META.conf.map(r => '<tr><td><button type="button" class="clno" data-c="' + esc(r.cluster) + '" style="border-left-color:' + PAL[+r.cluster % PAL.length] + '">C' + esc(r.cluster) + '</button> ' + esc(META.clusters[+r.cluster].label) + '</td><td>' + r.genes.map(g => '<button type="button" class="gene" data-g="' + esc(g) + '" title="' + esc(G.desc[g] || '') + '">' + esc(g) + '</button>').join(' ') + '</td>' +
+      [r.in_before, r.in_after, r.kept_in_source, r.off_before, r.off_after].map(x => '<td class="n">' + fmt(x, 1) + '%</td>').join('') + '</tr>').join('') + '</tbody>';
+  $('caveat-box').innerHTML = '<b>How far to trust the correction.</b> SPARKLE treats out-of-mask transcripts that are predictable from neighboring cells as leakage. On these chips several animals lie far apart, the analyzed region is almost the whole chip, and most transcripts in it are rRNA spread over the chip surface, so much of the out-of-mask pool is a chip-wide background and not RNA that diffused a short distance from a cell. With λ at the top of the grid on all four chips the subtraction behaves like a regional background removal: it also takes ' + rng(META.conf.map(r => 100 - r.kept_in_source), 0, '%') + ' of marker signal from cells inside the source cluster. Use the "Before vs SPARKLE" panels to check genes that matter to you, and treat corrected counts as an alternative view rather than ground truth.';
+  document.body.addEventListener('click', e => { const g = e.target.closest('.gene'); if (g){ pick(g.dataset.g); window.scrollTo({top: 0, behavior: 'smooth'}); return; } const c = e.target.closest('.clno'); if (c && c.dataset.c !== undefined && !c.closest('#de-chips')) setIso(+c.dataset.c); });
+  drawLam(); const ro2 = new ResizeObserver(drawLam); ro2.observe($('fig-lam'));
+  $('foot').innerHTML = footer(); }
+function drawLam(){
+  if (!META) return; const s = $('fig-lam').querySelector('svg'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const m = {l: 54, r: 14, t: 16, b: 36}, grid = META.chip[CHIPNAME[0]].diag.lambda_grid, cols = ['#2a78d6', '#eb6834', '#0e8f86', '#b07aa1'];
+  const ser = CHIPNAME.map(c => { const r = META.chip[c].diag.lambda_rss, mn = Math.min(...r); return r.map(v => v/mn); });
+  const ymax = Math.max(...ser.flat()), lx = v => m.l + (W-m.l-m.r)*(Math.log(v) - Math.log(grid[0]))/(Math.log(grid[grid.length-1]) - Math.log(grid[0])), ly = v => H - m.b - (H-m.t-m.b)*(v-1)/(ymax-1);
+  let out = ''; [1, 1 + (ymax-1)/2, ymax].forEach(v => { out += '<line x1="' + m.l + '" x2="' + (W-m.r) + '" y1="' + ly(v) + '" y2="' + ly(v) + '" stroke="' + css.rule + '"/><text x="' + (m.l-6) + '" y="' + (ly(v)+4) + '" text-anchor="end" font-size="11" fill="' + css.muted + '">' + v.toFixed(2) + '×</text>'; });
+  grid.forEach(g => { out += '<text x="' + lx(g) + '" y="' + (H-m.b+15) + '" text-anchor="middle" font-size="11" fill="' + css.muted + '">' + g + '</text>'; });
+  out += '<text x="' + (m.l + (W-m.l-m.r)/2) + '" y="' + (H-4) + '" text-anchor="middle" font-size="11" fill="' + css.muted + '">λ (µm, log scale)</text>';
+  ser.forEach((r, k) => { out += '<polyline fill="none" stroke-width="2" stroke="' + cols[k] + '" points="' + r.map((v,i) => lx(grid[i]).toFixed(1) + ',' + ly(v).toFixed(1)).join(' ') + '"/>';
+    const sel = grid.indexOf(META.chip[CHIPNAME[k]].diag.lambda_um); out += '<circle r="4.5" cx="' + lx(grid[sel]) + '" cy="' + ly(r[sel]) + '" fill="' + cols[k] + '"/>';
+    out += '<rect x="' + (W-m.r-130) + '" y="' + (m.t + k*16) + '" width="10" height="3" fill="' + cols[k] + '"/><text x="' + (W-m.r-116) + '" y="' + (m.t + k*16 + 5) + '" font-size="11" fill="' + css.ink + '">' + SNAME[k] + '</text>'; });
+  s.innerHTML = out; }
+
+/* ---------- tables ---------- */
+let DE_ROWS = [], DE_HEAD = [];
+function sortable(table, cols, rows, key, render){
+  const st = S.sort[key] || {k: null, d: -1};
+  if (st.k !== null){ const c = cols[st.k]; rows = rows.slice().sort((a,b) => { const x = c.v(a), y = c.v(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * st.d; }); }
+  table.innerHTML = '<thead><tr>' + cols.map((c,i) => '<th class="sort' + (c.n ? ' n' : '') + '" data-i="' + i + '"' + (st.k === i ? ' aria-sort="' + (st.d > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(c.h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td' + (c.n ? ' class="n"' : '') + '>' + c.f(r) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+  table.querySelectorAll('th.sort').forEach(th => th.addEventListener('click', () => { const i = +th.dataset.i; S.sort[key] = {k: i, d: st.k === i ? -st.d : (cols[i].n ? -1 : 1)}; render(); }));
+  return rows; }
+const clBtn = c => '<button type="button" class="clno" data-c="' + c + '" aria-pressed="' + (S.iso === c ? 'true' : 'false') + '" style="border-left-color:' + PAL[c % PAL.length] + '">C' + c + '</button>';
+const gBtn = g => '<button type="button" class="gene" data-g="' + esc(g) + '">' + esc(g) + '</button>';
+const scTxt = m => 'C' + m.best + ' ' + m.label + ' (r ' + fmt(m.r, 2) + ')';
+function renderTables(){
+  const confTag = c => c === 'unresolved' ? '<span class="conf">unresolved</span>' : '<span class="conf ' + c + '">' + c + '</span>';
+  const cols = [{h:'Cluster', v:r => r.id, f:r => clBtn(r.id)}, {h:'Putative cell type', v:r => r.label, f:r => '<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + TCOL[r.ct] + '"></span>' + esc(r.label)},
+    {h:'Confidence', v:r => ({strong:3, moderate:2, weak:1, unresolved:0}[r.conf]), f:r => confTag(r.conf)}, {h:'Evidence', v:r => r.ev, f:r => esc(r.ev)}, {h:'Basis', v:r => r.basis, f:r => esc(r.basis)},
+    {h:'Best single-cell cluster', v:r => r.sc.r, f:r => esc(scTxt(r.sc))}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)}]
+    .concat(CHIPNAME.map((c, k) => ({h:SNAME[k], n:1, v:r => r.cnt[k], f:r => fmt(r.cnt[k])})))
+    .concat([{h:'Median transcripts, before', n:1, v:r => r.medB, f:r => fmt(r.medB)}, {h:'Median, after', n:1, v:r => r.medA, f:r => fmt(r.medA)}, {h:'Removed by SPARKLE', n:1, v:r => r.rem, f:r => fmt(r.rem,1) + '%'},
+    {h:'Median mitochondrial share, before', n:1, v:r => r.mtB, f:r => fmt(r.mtB,1) + '%'}, {h:'After', n:1, v:r => r.mtA, f:r => fmt(r.mtA,1) + '%'}]);
+  sortable($('t-cl'), cols, META.clusters, 'cl', renderTables); renderCT(); }
+function renderCT(){
+  const tot = CHIPNAME.map((c, k) => META.chip[c].kept), all = tot.reduce((a, b) => a + b, 0);
+  const lab = META.clusters.filter(c => c.ct !== 20), nl = lab.reduce((a, c) => a + c.n, 0), by = k => lab.filter(c => c.conf === k).length;
+  $('ct-finding').innerHTML = '<b>' + lab.length + ' of ' + NCL + '</b> clusters (' + fmt(100*nl/all, 0) + '% of cells) carry a putative cell type: ' + by('strong') + ' strong, ' + by('moderate') + ' moderate and ' + by('weak') + ' weak calls. <i>Daphnia magna</i> has no reference cell atlas, so these are working labels from marker genes (RefSeq names, GO terms and domains), each cluster\'s position in the sectioned animals, and its match to the single-cell clusters. They are not validated identities.';
+  const rows = META.types.filter(t => t.n);
+  const cols = [{h:'Putative cell type', v:r => r.id, f:r => '<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + TCOL[r.id] + '"></span>' + esc(r.name)}, {h:'Class', v:r => r.cls, f:r => esc(r.cls)},
+    {h:'Spatial clusters', v:r => r.clusters[0], f:r => r.clusters.map(k => clBtn(k)).join(' ')}, {h:'Single-cell clusters of this type', v:r => r.sc.length, f:r => r.sc.length ? r.sc.map(k => 'C' + k).join(', ') : 'none'},
+    {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)}].concat(CHIPNAME.map((c, k) => ({h:SNAME[k] + ', % of cells', n:1, v:r => r.cnt[k]/tot[k], f:r => fmt(100*r.cnt[k]/tot[k], 1) + '%'})));
+  sortable($('t-ct'), cols, rows, 'ct', renderCT);
+  $('ct-note').innerHTML = 'Each chip holds sections of several animals cut at different planes, and there is one chip per clone and treatment, so differences in composition between chips cannot be attributed to PFOA. The epidermal clusters differ most between chips: the premolt program (chitinases, molting-fluid proteases) is absent from LRV01 PFOA, where cuticle-secretion clusters dominate, which is what animals at different points of the molt cycle would show. A single-cell cell type was carried over to a spatial cluster only when the profiles correlated at r ≥ ' + META.rule.r + ' with a margin of ' + META.rule.margin + ' over every other class; muscle and the foregut or hindgut cluster have no single-cell counterpart and rest on markers and position alone. Neurons, germline progenitors and embryonic progenitors are single-cell cell types without a spatial cluster of their own; the Cell-type score view shows where their markers concentrate. Per-cell scores are noisy: among cells with a top score of at least ' + META.cellCall.z + ' SD (' + fmt(META.cellCall.pct_called, 0) + '% of cells), the top-scoring class agrees with the class of the cell\'s cluster in ' + fmt(META.cellCall.pct_class_agree, 0) + '% of cases.'; }
+function renderDE(){
+  segSet('seg-de', S.deView); const chips = $('de-chips'), head = $('de-head'), t = $('t-de'); chips.textContent = '';
+  if (S.deView === 'markers'){
+    META.clusters.forEach(c => { const b = el('button', 'clno', 'C' + c.id); b.type = 'button'; b.style.borderLeftColor = PAL[c.id % PAL.length]; b.setAttribute('aria-pressed', S.deCl === c.id ? 'true' : 'false'); b.addEventListener('click', () => { S.deCl = c.id; renderDE(); }); chips.appendChild(b); });
+    const c = META.clusters[S.deCl];
+    head.textContent = 'C' + c.id + ' (' + c.label + ', ' + fmt(c.n) + ' cells): up to 30 genes most strongly up-regulated against all other cells (Wilcoxon rank-sum on log-normalized SPARKLE counts, Benjamini-Hochberg adjusted p below 0.05, log2 fold change of at least 0.5, detected in at least 5% of the cluster). The same test on the counts before correction gives the last two columns.';
+    const cols = [{h:'Gene', v:r => r.g, f:r => gBtn(r.g)}, {h:'Description', v:r => G.desc[r.g] || '', f:r => esc(G.desc[r.g] || 'uncharacterized')}, {h:'% of cluster', n:1, v:r => r.pin, f:r => fmt(100*r.pin,1)}, {h:'% of other cells', n:1, v:r => r.pout, f:r => fmt(100*r.pout,1)},
+      {h:'log2 FC, SPARKLE', n:1, v:r => r.lfc, f:r => fmt(r.lfc,2)}, {h:'Adjusted p', n:1, v:r => r.p, f:r => r.p === 0 ? '<1e-300' : r.p.toExponential(1)}, {h:'log2 FC, before', n:1, v:r => r.lfcB === null ? -99 : r.lfcB, f:r => r.lfcB === null ? 'n/a' : fmt(r.lfcB,2)}, {h:'Significant before', v:r => r.sigB ? 1 : 0, f:r => r.sigB ? 'yes' : 'no'}];
+    DE_HEAD = cols; DE_ROWS = sortable(t, cols, c.markers, 'mk', renderDE);
+  } else if (S.deView === 'gene'){
+    if (!GENE){ head.textContent = 'Select a gene (search box, chips or any gene name in the tables) to see it across clusters.'; t.innerHTML = ''; DE_ROWS = []; return; }
+    head.textContent = GENE.name + (G.desc[GENE.name] ? ' (' + G.desc[GENE.name] + ')' : '') + ' in every cluster, all four chips: mean log1p(transcripts per 1,000) and detection before and after SPARKLE (detection after correction counts cells keeping at least 0.5 transcripts). Computed in the page from the loaded counts.';
+    const cols = [{h:'Cluster', v:r => r.c, f:r => clBtn(r.c)}, {h:'Label', v:r => META.clusters[r.c].label, f:r => esc(META.clusters[r.c].label)}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)},
+      {h:'Mean, before', n:1, v:r => r.mb, f:r => fmt(r.mb,3)}, {h:'Mean, SPARKLE', n:1, v:r => r.ma, f:r => fmt(r.ma,3)}, {h:'% cells, before', n:1, v:r => r.db, f:r => fmt(100*r.db,1)}, {h:'% cells, SPARKLE', n:1, v:r => r.da, f:r => fmt(100*r.da,1)}, {h:'Change in mean', n:1, v:r => -r.rem, f:r => r.mb > 0 ? fmt(-r.rem,1) + '%' : 'n/a'}];
+    DE_HEAD = cols; DE_ROWS = sortable(t, cols, GENE.stats.rows, 'gx', renderDE);
+  } else {
+    head.textContent = 'For each spatial cluster, the single-cell cluster (Daphnia Single-Cell Explorer, CellBender counts) whose profile correlates best: Pearson r across ' + fmt(META.matchGenes) + ' marker genes shared by both datasets, after standardizing each gene across clusters within each dataset. The two datasets differ in technology, depth and possibly in animals, so values under about 0.4 are weak. A single-cell cell type was carried over only when r was at least ' + META.rule.r + ' and at least ' + META.rule.margin + ' above the best cluster of any other class (Cell types table).';
+    const cols = [{h:'Spatial cluster', v:r => r.id, f:r => clBtn(r.id)}, {h:'Spatial cell type', v:r => r.label, f:r => esc(r.label)}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)},
+      {h:'Best single-cell cluster', v:r => r.sc.best, f:r => 'C' + r.sc.best + ' ' + esc(r.sc.label)}, {h:'r', n:1, v:r => r.sc.r, f:r => fmt(r.sc.r,2)}, {h:'Second best', v:r => r.sc.second, f:r => 'C' + r.sc.second}, {h:'r, second', n:1, v:r => r.sc.r2, f:r => fmt(r.sc.r2,2)}];
+    DE_HEAD = cols; DE_ROWS = sortable(t, cols, META.clusters, 'match', renderDE); } }
+$('de-copy').addEventListener('click', () => {
+  const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+  const txt = [DE_HEAD.map(c => c.h).join('\t')].concat(DE_ROWS.map(r => DE_HEAD.map(c => strip(c.f(r))).join('\t'))).join('\n');
+  const fb = $('de-fallback'); const fallback = () => { fb.hidden = false; fb.value = txt; fb.focus(); fb.select(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { status('Table copied as tab-separated text.'); setTimeout(() => status(''), 2500); }, fallback); else fallback(); });
+function footer(){
+  const q = META.qc;
+  return '<p>Data: BGI Stereo-seq delivery F25A430002532 (kit Stereo-seq T FF V1.3), chips Y40356J4 (LRV01 Control), Y40356P4 (LRV01 PFOA), Y40358FC (LR2_361 Control) and Y40356J2 (LR2_361 PFOA), processed by the provider with SAW 8.2.1. Cells are SAW\'s ssDNA nucleus masks expanded by 10 DNBs (5 µm; <i>adjusted.cellbin.gef</i>). Each DNB of <i>raw.gef</i> in the bounding box of the cells plus 200 µm was assigned to the cell whose 32-point border polygon contains it (overlaps to the nearest centroid); the rest form the out-of-mask layer. Each chip carries sections of several animals, so the analyzed region is almost the whole chip.</p>' +
+    '<p>SPARKLE (Wang, Zhu, Li and Wei, bioRxiv 2026, doi 10.64898/2026.08.12.744394) was run as a re-implementation that follows the authors\' reference code (stambient 0.1.4) and its defaults, with the same settings as for the 2025 chips: out-of-mask DNBs pooled in 50 µm bins, truncated exponential kernel with a 200 µm radius, λ chosen from 10 to 300 µm on the 50 genes with the most out-of-mask transcripts per DNB, a non-negative zero-intercept area-weighted least-squares coefficient per gene, correction only where R² ≥ 0.01, and the quadratic self-confidence shrinkage 1/(1+(s/p90)²) before subtracting the predicted inflow and truncating at zero. The script was rewritten to read <i>raw.gef</i> in pieces; on 2025 chip A04337G2 it reproduces the earlier output exactly. Sensitivity runs with other bin sizes and radii were not repeated for these chips.</p>' +
+    '<p>Cells were kept with at least 50 transcripts and 20 genes before correction and 20 transcripts after, counting only transcripts that are neither rRNA nor mitochondrial (' + CHIPNAME.map((c, k) => fmt(q[c].kept) + ' of ' + fmt(q[c].cells) + ' on ' + SNAME[k]).join(', ') + '). This differs from the 2025 analysis, which counted all transcripts; here rRNA is most of each cell\'s count. rRNA genes (the three rDNA-locus genes and every other annotated rRNA gene) and the mitochondrial genes (YC34_*) were left out of size factors and variable-gene selection. Mitochondrial share is the mitochondrial genes as a share of a cell\'s transcripts other than rRNA. 2,000 variable genes, 40 principal components, Harmony by chip, 20 neighbors on 30 components, Leiden resolution 0.6 and UMAP. Gene names, GO terms and domains come from MyGene.info (NCBI Gene records for <i>D. magna</i>). All settings are listed under Methods and parameters. Analysis: Ang Lab, Penn State College of Medicine. Built 2026-12-07.</p>'; }
+}
+</script>
+<script>
+{
+'use strict';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const REP = 'SAW report (<SN>.report.html) and delivery tables', GEF = 'GEF files and SAW image outputs', HERE = 'This analysis (scripts sp01 to sp05)';
+const GROUPS = [
+ {t:'1. Stereo-seq processing (SAW, run by the sequencing provider)', rows:[
+  ['Software','SAW 8.2.1, saw count',REP],
+  ['Command','saw count --id=<sample> --sn=<SN> --omics=transcriptomics --kit-version="Stereo-seq T FF V1.3" --sequencing-type=PE75_50+100 --chip-mask=<SN>.barcodeToPos.h5 --organism=Daphnia_magna --tissue=unknown --fastqs=<four lanes> --reference=<Daphnia_magna/saw> --image=<SN>_ssDNA.tif --memory=100',REP],
+  ['Chips and samples','Y40356J4 (LRV01 Control), Y40356P4 (LRV01 PFOA), Y40358FC (LR2_361 Control), Y40356J2 (LR2_361 PFOA)','ChipInfo.xls'],
+  ['Reference','the provider\'s D. magna SAW reference; gene names are RefSeq LOC identifiers with mitochondrial genes named YC34_*, as in the single-cell data',GEF],
+  ['Stain and cell segmentation','ssDNA image registered to the chip; SAW cell mask (<SN>_ssDNA_mask.tif)',GEF],
+  ['Cell border expansion','10 pixels, about 5 µm (<SN>_ssDNA_mask_edm_dis_10.tif, used for adjusted.cellbin.gef)',GEF],
+  ['Matrix resolution','bin1 DNB grid at 500 nm (raw.gef); cell borders stored as up to 32 points per cell',GEF],
+  ['Files used','raw.gef, adjusted.cellbin.gef and ssDNA_regist.tif of each chip; md5 sums matched the delivery\'s md5.txt',HERE],
+  ['Other SAW options','not set on the command line, so SAW 8.2.1 defaults apply',REP]]},
+ {t:'2. Assigning transcripts to cells (this analysis)', rows:[
+  ['Inputs','<SN>.raw.gef (bin1 counts, all genes) and <SN>.adjusted.cellbin.gef (cell borders)',HERE],
+  ['Cell masks','each border polygon filled at DNB resolution (scikit-image); DNBs covered by two cells go to the nearer centroid (18 to 62 DNBs per chip)',HERE],
+  ['Region analyzed','bounding box of all cell borders plus 200 µm on each side; with several animals per chip this is nearly the whole chip',HERE],
+  ['Reading raw.gef','in pieces of 16 million records, two passes (occupied DNBs, then counts); same result as loading the file whole, checked on 2025 chip A04337G2',HERE],
+  ['In-mask layer','counts summed per cell ("before" counts)',HERE],
+  ['Out-of-mask layer','all other DNBs in the region, used to model leakage',HERE]]},
+ {t:'3. Leakage correction (SPARKLE, re-implemented here)', rows:[
+  ['Implementation','written for this analysis to follow the authors\' reference code (stambient 0.1.4) and its defaults, because the package could not be installed in this environment',HERE],
+  ['Background bins','out-of-mask DNBs pooled in 50 µm squares',HERE],
+  ['Kernel','exp(-d / λ), truncated at 200 µm; bin-to-cell and cell-to-cell distances between centroids',HERE],
+  ['λ grid','10, 20, 30, 50, 70, 100, 150, 200 and 300 µm',HERE],
+  ['λ selection','lowest area-weighted residual sum of squares on the 50 genes with the most out-of-mask counts per DNB; 300 µm (top of the grid) on all four chips',HERE],
+  ['Per-gene leakage coefficient (α)','non-negative, zero-intercept least squares of out-of-mask counts on predicted inflow, weighted by bin area',HERE],
+  ['Gate','genes corrected only when the fit R² ≥ 0.01 (table below)',HERE],
+  ['Self-confidence shrinkage','predicted inflow multiplied by 1 / (1 + (s / p90)²), where s is the cell\'s own density of the gene and p90 the 90th percentile of its nonzero densities',HERE],
+  ['Corrected count','max(observed - shrunk predicted inflow, 0); values are not integers',HERE],
+  ['Sensitivity runs','not repeated for these chips',HERE]]},
+ {t:'4. Cell QC, normalization and clustering (Scanpy; no Seurat code was run)', rows:[
+  ['rRNA genes','LOC123469324, LOC123469325 and LOC123469326 at the rDNA locus, plus every gene typed rRNA in NCBI Gene (14 genes in the shared set)',HERE],
+  ['Mitochondrial genes','the 37 YC34_* genes (13 protein-coding, 2 rRNA, 22 tRNA)',HERE],
+  ['Cells kept','≥ 50 transcripts and ≥ 20 genes before correction and ≥ 20 transcripts after, counting only transcripts that are neither rRNA nor mitochondrial: 73,056 of 84,687 cells. The 2025 analysis counted all transcripts; with that rule 82,496 cells would pass here',HERE],
+  ['Genes','20,390 genes present on all four chips',HERE],
+  ['Mitochondrial share','mitochondrial genes as a share of the cell\'s transcripts other than rRNA',HERE],
+  ['Normalization','SPARKLE counts scaled to 1,000 per cell using size factors without rRNA and mitochondrial genes, then log1p',HERE],
+  ['Variable genes','2,000, flavor seurat_v3 (the Seurat v3 method as implemented in Scanpy) on rounded SPARKLE counts, batch_key chip',HERE],
+  ['Scaling','zero-centered, clipped at 10, variable genes only',HERE],
+  ['PCA','40 components (seed not set explicitly; Scanpy default 0)',HERE],
+  ['Integration','Harmony (harmonypy 2.1.0 via scanpy.external.pp.harmony_integrate) on all 40 components, batch = chip, max_iter_harmony 20; other settings at harmonypy defaults',HERE],
+  ['Neighbors','20 neighbors on 30 Harmony components, UMAP connectivities, Euclidean distance',HERE],
+  ['UMAP','min_dist 0.35, spread 1.0',HERE],
+  ['Clustering','Leiden, resolution 0.6 (0.4 and 0.8 also computed: 17 and 24 clusters), igraph flavor, 2 iterations, undirected; 24 clusters',HERE]]},
+ {t:'5. Markers, confinement and matching to the single-cell clusters', rows:[
+  ['Cluster markers','Wilcoxon rank-sum, tie-corrected, each cluster against all other cells, on log-normalized SPARKLE counts of genes detected in ≥ 20 cells (rRNA and mitochondrial genes excluded); Benjamini-Hochberg',HERE],
+  ['Marker cutoffs','adjusted p < 0.05, log2 fold change ≥ 0.5, detected in ≥ 5% of the cluster; the "before" columns repeat the test on observed counts (p and fold change cutoffs only)',HERE],
+  ['Marker confinement genes','top 3 significant markers per cluster with ≥ 25% detection in the cluster, ≤ 10% elsewhere and log2 fold change ≥ 1.5; a cell outside the cluster counts as expressing them at ≥ 1 observed or ≥ 0.5 corrected transcripts',HERE],
+  ['Matching to single-cell clusters','Pearson correlation of cluster mean profiles over 1,202 genes (top 30 markers per cluster from either dataset, present in both), each gene z-scored across clusters within its dataset',HERE]]},
+ {t:'6. Putative cell types', rows:[
+  ['Gene annotation','names, gene type, GO terms and InterPro domains from MyGene.info for 23,891 D. magna genes (23,818 LOC identifiers queried by Entrez ID and 73 by symbol, taxon 35525); 12,926 have a name other than "uncharacterized"',HERE],
+  ['Evidence read for each cluster','top marker genes by name, a panel of 19 marker classes (muscle, neuron, digestive, cuticle, vitellogenin and hemoglobin, germline, cell cycle, ion transport and others), the best-matching cluster of the other dataset, and the cluster\'s position in the sections',HERE],
+  ['Confidence','strong: canonical markers and a matching cluster of the other dataset (r ≥ 0.6) in the expected place; moderate: a coherent marker program, identity plausible; weak: few informative markers; unresolved: no call',HERE],
+  ['Transfer rule','a spatial cluster takes a single-cell cell type only when its best single-cell cluster has r ≥ 0.50 and is ≥ 0.20 above the best cluster of every other class; otherwise the call rests on markers and position',HERE],
+  ['Cell-type scores','for each single-cell cell type, up to 25 markers per cluster (adjusted p < 0.05, detected in ≥ 30% of the cluster and ≤ 10% of other cells, log2 fold change ≥ 2; if fewer than 10 qualify, ≤ 30% elsewhere and log2 fold change ≥ 1); score = log1p(1,000 × marker transcripts / cell size) on SPARKLE counts, z-scored across all cells',HERE],
+  ['Limits','no reference atlas exists for D. magna; labels were not validated by in situ staining; one chip per clone and treatment',HERE]]},
+ {t:'7. Display and software', rows:[
+  ['ssDNA images','registered image averaged to 2 µm per pixel, scaled to the 99.9th percentile, cropped to the analyzed region, brightened with gamma 0.55',HERE],
+  ['Out-of-mask map','out-of-mask transcripts of all genes per 25 µm square',HERE],
+  ['Genes in the viewer','19,802 genes detected in at least 3 kept cells',HERE],
+  ['Python','3.13.18',HERE],['Scanpy / AnnData','1.13.0 / 0.13.4',HERE],['NumPy / SciPy / pandas','2.5.3 / 1.18.1 / 3.0.5',HERE],
+  ['harmonypy','2.1.0',HERE],['python-igraph / leidenalg','1.0.0 / 0.12.0',HERE],['scikit-misc (seurat_v3 variable genes)','0.5.3',HERE],
+  ['scikit-image (polygon fill) / h5py / Pillow','0.26.0 / 3.16.0 / 12.3.0',HERE],['umap-learn / pynndescent','0.6.0 / 0.7.0',HERE]]}];
+const CHIP = {head:['Sample','Chip','Total reads','DNB records in raw.gef','SAW cells','Cells kept','λ chosen (µm)','Genes corrected','Transcripts removed from cells','Removed, without rRNA and mito'],
+ rows:[['LRV01 Control','Y40356J4','2,320,999,414','150,746,086','19,488','15,720','300','11,115 of 21,812','43.8%','16.8%'],
+       ['LRV01 PFOA','Y40356P4','2,326,338,769','155,956,299','25,066','23,058','300','11,095 of 22,418','47.1%','19.6%'],
+       ['LR2_361 Control','Y40358FC','2,445,629,975','96,427,489','18,359','13,694','300','11,242 of 21,973','47.0%','14.4%'],
+       ['LR2_361 PFOA','Y40356J2','2,658,011,774','215,146,630','21,774','20,584','300','10,800 of 22,215','16.8%','22.0%']],
+ note:'Total reads are from the delivery\'s chip.alignment.xls; the other values are from this analysis. On LR2_361 PFOA the rRNA genes did not pass the R² gate, so little rRNA was removed there and the all-gene share is lower.'};
+const tbl = (T, numFrom) => '<div class="tbox"><table><thead><tr>' + T.head.map((h, i) => '<th' + (i >= numFrom ? ' class="n"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+  T.rows.map(r => '<tr>' + r.map((v, i) => '<td' + (i >= numFrom ? ' class="n"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div><p class="note">' + esc(T.note) + '</p>';
+const box = document.getElementById('params');
+let html = '';
+GROUPS.forEach((g, gi) => {
+  html += '<h3>' + esc(g.t) + '</h3><div class="tbox"><table class="par"><thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead><tbody>' +
+    g.rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="muted">' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div>';
+  if (gi === 2) html += '<h3>Values per chip</h3>' + tbl(CHIP, 2);
+});
+box.innerHTML = html;
+document.getElementById('par-copy').addEventListener('click', () => {
+  const lines = [], add = (title, T) => { lines.push(title, T.head.join('\t')); T.rows.forEach(r => lines.push(r.join('\t'))); lines.push(T.note, ''); };
+  GROUPS.forEach((g, gi) => { lines.push(g.t); g.rows.forEach(r => lines.push(r.join('\t'))); lines.push(''); if (gi === 2) add('Values per chip', CHIP); });
+  const txt = lines.join('\n'), fb = document.getElementById('par-fallback'), btn = document.getElementById('par-copy');
+  const fallback = () => { fb.hidden = false; fb.value = txt; fb.focus(); fb.select(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy all parameters', 2000); }, fallback); else fallback();
+});
+}
+</script>
+</body></html>
