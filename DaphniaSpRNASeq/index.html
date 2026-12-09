@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Daphnia Spatial Explorer 2026</title>
+<title>Daphnia Spatial Explorer, six chips</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
@@ -97,22 +97,23 @@ textarea.fb{width:100%;height:140px;font:12px ui-monospace,monospace}
 .chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--accent)}
 #p-read{font-size:12.5px;font-variant-numeric:tabular-nums}
 select{font:500 13px var(--body);padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);max-width:260px}
+.ctl.off .rng input,.ctl.off .rng button,.ctl.off .rng label{opacity:.45}
 .conf{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}.conf.strong{border-color:var(--cS);color:var(--cS)}.conf.moderate{color:var(--ink)}
 </style></head><body>
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>Daphnia Spatial Explorer 2026</h1>
-      <p class="sub">Stereo-seq of <i>Daphnia magna</i> sections on four chips, one per clone and treatment: LRV01 and LR2_361, control and PFOA (0.12 mg/L). SAW cell masks expanded 5 µm around ssDNA-stained nuclei. Every cell on its section and on a joint UMAP, colored by cluster, putative cell type or gene, before correction and after SPARKLE removal of local RNA leakage.</p>
+      <h1>Daphnia Spatial Explorer, six chips</h1>
+      <p class="sub">Stereo-seq of <i>Daphnia magna</i> sections on six chips analyzed together at cell-bin level: two chips from 2025 (Sample 2 and Sample 3) and four from 2026, one per clone and treatment (LRV01 and LR2_361, control and PFOA at 0.12 mg/L). SAW cell bins (ssDNA nuclei expanded 5 µm). Every cell on its section and on a joint UMAP, colored by cluster, putative cell type, animal or gene, before correction and after SPARKLE removal of local RNA leakage.</p>
     </div>
     <div class="ctl"><span class="lab">Chip</span>
-      <div class="seg" role="group" aria-label="Chip" id="seg-chip"><button type="button" data-v="0" aria-pressed="true" title="chip Y40356J4">LRV01 Control</button><button type="button" data-v="1" aria-pressed="false" title="chip Y40356P4">LRV01 PFOA</button><button type="button" data-v="2" aria-pressed="false" title="chip Y40358FC">LR2_361 Control</button><button type="button" data-v="3" aria-pressed="false" title="chip Y40356J2">LR2_361 PFOA</button></div></div>
+      <div class="seg" role="group" aria-label="Chip" id="seg-chip"><button type="button" data-v="0" aria-pressed="true" title="chip A04337G2">2025 Sample 2</button><button type="button" data-v="1" aria-pressed="false" title="chip A04337G5">2025 Sample 3</button><button type="button" data-v="2" aria-pressed="false" title="chip Y40356J4">LRV01 Control</button><button type="button" data-v="3" aria-pressed="false" title="chip Y40356P4">LRV01 PFOA</button><button type="button" data-v="4" aria-pressed="false" title="chip Y40358FC">LR2_361 Control</button><button type="button" data-v="5" aria-pressed="false" title="chip Y40356J2">LR2_361 PFOA</button></div></div>
   </div>
 
   <div class="controls">
     <div class="ctl"><span class="lab">Color cells by</span>
       <div class="seg" role="group" aria-label="Color cells by" id="seg-mode">
-        <button type="button" data-v="cluster" aria-pressed="false">Cluster</button><button type="button" data-v="ctype" aria-pressed="true">Cell type</button><button type="button" data-v="gene" aria-pressed="false">Gene</button><button type="button" data-v="score" aria-pressed="false">Cell-type score</button><button type="button" data-v="umi" aria-pressed="false">Transcripts per cell</button><button type="button" data-v="mito" aria-pressed="false">Mitochondrial share</button><button type="button" data-v="rem" aria-pressed="false">Removed by SPARKLE</button>
+        <button type="button" data-v="cluster" aria-pressed="false">Cluster</button><button type="button" data-v="ctype" aria-pressed="true">Cell type</button><button type="button" data-v="animal" aria-pressed="false">Animal</button><button type="button" data-v="gene" aria-pressed="false">Gene</button><button type="button" data-v="score" aria-pressed="false">Cell-type score</button><button type="button" data-v="umi" aria-pressed="false">Transcripts per cell</button><button type="button" data-v="mito" aria-pressed="false">Mitochondrial share</button><button type="button" data-v="rem" aria-pressed="false">Removed by SPARKLE</button>
       </div></div>
     <div class="ctl"><label for="gene-input">Gene</label>
       <div class="genebox"><input id="gene-input" type="text" autocomplete="off" spellcheck="false" placeholder="LOC ID or name, e.g. vitellogenin" aria-controls="gene-sugg" aria-expanded="false" role="combobox">
@@ -123,7 +124,7 @@ select{font:500 13px var(--body);padding:6px 8px;border:1px solid var(--rule);bo
       <div class="seg" role="group" aria-label="Panels" id="seg-layout">
         <button type="button" data-v="tu" aria-pressed="true">Section + UMAP</button><button type="button" data-v="ba" aria-pressed="false">Before vs SPARKLE</button><button type="button" data-v="bau" aria-pressed="false">Before vs SPARKLE, UMAP</button>
       </div></div>
-    <div class="ctl" id="ctl-range" hidden><span class="lab">Color range, percentiles</span>
+    <div class="ctl" id="ctl-range"><span class="lab">Color range, percentiles</span>
       <div class="rng"><label for="p-min">Min</label><input type="number" id="p-min" min="0" max="100" step="0.5" value="0" inputmode="decimal"><label for="p-max">Max</label><input type="number" id="p-max" min="0" max="100" step="0.5" value="99" inputmode="decimal"><button type="button" class="plain" id="p-reset">Reset</button></div>
       <div class="rng"><label class="chk"><input type="checkbox" id="p-hide"> Hide cells outside the range</label><span class="muted" id="p-read"></span></div>
       <div class="rng"><b id="p-count" class="num" aria-live="polite"></b></div></div>
@@ -155,6 +156,9 @@ select{font:500 13px var(--body);padding:6px 8px;border:1px solid var(--rule);bo
     <p class="finding" id="ct-finding"></p>
     <div class="tbox"><table id="t-ct" style="min-width:1000px"></table></div>
     <p class="note" id="ct-note"></p>
+    <h3 style="margin-top:16px">Composition per animal</h3>
+    <div class="tbox"><table id="t-an" style="min-width:1100px"></table></div>
+    <p class="note" id="an-note"></p>
   </section>
 
   <section aria-labelledby="h-leak">
@@ -163,7 +167,7 @@ select{font:500 13px var(--body);padding:6px 8px;border:1px solid var(--rule);bo
     <div class="tbox"><table id="t-chip"></table></div>
     <div><h3>Choice of spatial scale</h3><p class="note">SPARKLE picks the decay length λ whose kernel best predicts out-of-mask transcripts from neighboring cells (50 most informative genes). Residuals are shown relative to each chip's best value. A curve that keeps falling to the largest λ means the out-of-mask signal is spread broadly rather than concentrated next to cells.</p><div class="fig" id="fig-lam" style="max-width:640px"><svg role="img" aria-label="Residual sum of squares by lambda"></svg></div></div>
     <h3>Genes that lost the most transcripts</h3>
-    <p class="note">Pooled over the kept cells of the four chips. R² is the out-of-mask fit, given as its range across chips; genes below 0.01 on a chip are left unchanged there.</p>
+    <p class="note">Pooled over the kept cells of the six chips. R² is the out-of-mask fit, given as its range across chips; genes below 0.01 on a chip are left unchanged there.</p>
     <div class="tbox" style="max-height:340px;overflow:auto"><table id="t-rem"></table></div>
     <h3>Are marker transcripts where they belong?</h3>
     <p class="note">For each cluster, up to three genes strongly specific to it (detected in at least 25% of its cells and at most 10% of other cells). "In source" is the share of their transcripts found in the cluster's own cells; "Kept in source" is how much of the source cells' own signal SPARKLE left; "Other cells with the markers" counts cells outside the cluster carrying at least one transcript (at least 0.5 after correction). Part of the off-target signal is genuine expression in related cells.</p>
@@ -185,7 +189,7 @@ select{font:500 13px var(--body);padding:6px 8px;border:1px solid var(--rule);bo
 
   <section aria-labelledby="h-cl">
     <h2 id="h-cl">Clusters</h2>
-    <p class="note">Leiden clusters of the four chips together (SPARKLE-corrected counts, Harmony by chip), each with its putative cell type, the confidence of the call and the evidence behind it. "Basis" says whether the single-cell match passed the transfer rule or the call rests on markers and position alone. "Best single-cell cluster" is the single-cell cluster whose marker profile correlates best (Pearson r over shared marker genes); values under about 0.4 are weak. Transcript counts leave out rRNA and mitochondrial genes. Click a column header to sort, or a cluster number to highlight it.</p>
+    <p class="note">Leiden clusters of the six chips together (SPARKLE-corrected counts, Harmony by chip), each with its putative cell type, the confidence of the call and the evidence behind it. "Basis" says whether the single-cell match passed the transfer rule or the call rests on markers and position alone. "Best single-cell cluster" is the single-cell cluster whose marker profile correlates best (Pearson r over shared marker genes); values under about 0.4 are weak. Transcript counts leave out rRNA and mitochondrial genes. Click a column header to sort, or a cluster number to highlight it.</p>
     <div class="tbox"><table id="t-cl" style="min-width:1700px"></table></div>
   </section>
 
@@ -207,13 +211,14 @@ const fmt = (x, d) => (x === null || x === undefined || Number.isNaN(x)) ? 'n/a'
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 const PAL = ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac','#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf','#5254a3','#8ca252','#bd9e39','#ad494a','#a55194','#3182bd'];
-const CHIPNAME = ["Y40356J4", "Y40356P4", "Y40358FC", "Y40356J2"], SNAME = ["LRV01 Control", "LRV01 PFOA", "LR2_361 Control", "LR2_361 PFOA"];
+const CHIPNAME = ["A04337G2", "A04337G5", "Y40356J4", "Y40356P4", "Y40358FC", "Y40356J2"], SNAME = ["2025 Sample 2", "2025 Sample 3", "LRV01 Control", "LRV01 PFOA", "LR2_361 Control", "LR2_361 PFOA"];
+const ACOL = ["#2a78d6","#eb6834","#1baf7a","#c2448a","#8f6bd8","#d4a017","#17a2b8","#b5533c","#5a8f29","#e0559b","#4d5bd1","#8a8a2e"]; let AN = null;
 const TCOL = ['#7b3294','#c2a5cf','#9970ab','#e7298a','#f1b6da','#fdae61','#1b7837','#5aae61','#a6dba0','#35978f','#80cdc1','#bf812d','#e6ab02','#d73027','#f46d43','#8c510a','#1f78b4','#253494','#00bcd4','#6baed6','#b9b8c4'];
 const OOM_LOG = 4.0;
 const CHIPS = [["LOC116917901", "vitellogenin"], ["LOC116919128", "muscle actin"], ["LOC116921412", "brachyurin"], ["LOC116927695", "chitin deacetylase 7"], ["LOC116922999", "OtopLc"], ["LOC116918386", "nudel"], ["LOC116915884", "cyclin-B"], ["LOC116916398", "fatty acid elongase"], ["LOC116929715", "endochitinase"], ["LOC116924008", "peroxidase"], ["LOC116925357", "organic cation transporter"], ["LOC116927831", "cuticle protein"], ["LOC123469326", "rRNA (rDNA locus)"]];
 let META, G, N = 0, X, Y, UX, UY, CL, CH, NB, NA, SB, SA, TB, RD, MT, MTC, NCL, RANGE, CT, SCORE = null;
 const TILES = {};
-const S = {chip:0, mode:'ctype', isoT:-1, stype:0, layout:'tu', variant:'a', bg:'img', iso:-1, size:1, op:0.9, deView:'markers', deCl:0, sort:{}, pmin:0, pmax:99, hide:false};
+const S = {chip:0, isoA:0, mode:'ctype', isoT:-1, stype:0, layout:'tu', variant:'a', bg:'img', iso:-1, size:1, op:0.9, deView:'markers', deCl:0, sort:{}, pmin:0, pmax:99, hide:false};
 let CR = null;   // current color range {mode, lo, hi, n}
 let GENE = null; const CHUNKS = new Map(); const IMG = [null, null, null, null]; const css = {}; let ramp = [];
 const TF = {tissue:{k:1,x:0,y:0,k0:1}, umap:{k:1,x:0,y:0,k0:1}};
@@ -239,7 +244,7 @@ function decode(u, off, n){ let p = off; const rv = () => { let v = 0, m = 1, c;
   const idx = new Uint32Array(n), b = new Float64Array(n), rm = new Float64Array(n); let last = -1;
   for (let i = 0; i < n; i++){ last += rv() + 1; idx[i] = last; } for (let i = 0; i < n; i++) b[i] = rv(); for (let i = 0; i < n; i++) rm[i] = rv() / 10;
   return {idx, b, rm}; }
-const isCat = m => m === 'cluster' || m === 'ctype', ONEV = m => m === 'rem' || m === 'score';
+const isCat = m => m === 'cluster' || m === 'ctype' || m === 'animal', ONEV = m => m === 'rem' || m === 'score';
 function loadTiles(ci){ const c = CHIPNAME[ci]; if (TILES[c]) return Promise.resolve(TILES[c]); return getJSON('data/tiles_' + c + '.json').then(t => { TILES[c] = t; return t; }); }
 function loadScores(){ if (SCORE) return Promise.resolve(SCORE); status('Loading cell-type scores…');
   return fetch('data/scores.txt').then(r => { if (!r.ok) throw new Error('scores ' + r.status); return r.text(); })
@@ -258,14 +263,14 @@ function loadGene(name){
     nz.sort((p,q) => p-q); const vmax = nz.length ? nz[Math.min(nz.length-1, Math.floor(nz.length*0.995))] : 1;
     GENE = {name, gi, cb, ca, vb, va, vmax: vmax || 1}; GENE.stats = geneStats(GENE); status(''); return GENE; }); }
 function geneStats(g){
-  const K = NCL, mb = new Float64Array(K), ma = new Float64Array(K), db = new Float64Array(K), da = new Float64Array(K), n = new Float64Array(K), tb = [0,0,0,0], ta = [0,0,0,0];
+  const K = NCL, mb = new Float64Array(K), ma = new Float64Array(K), db = new Float64Array(K), da = new Float64Array(K), n = new Float64Array(K), tb = CHIPNAME.map(() => 0), ta = CHIPNAME.map(() => 0);
   for (let i = 0; i < N; i++){ const c = CL[i]; n[c]++; mb[c] += g.vb[i]; ma[c] += g.va[i]; if (g.cb[i] > 0) db[c]++; if (g.ca[i] >= 0.5) da[c]++; tb[CH[i]] += g.cb[i]; ta[CH[i]] += g.ca[i]; }
   const rows = []; for (let c = 0; c < K; c++) rows.push({c, n:n[c], mb:mb[c]/Math.max(n[c],1), ma:ma[c]/Math.max(n[c],1), db:db[c]/Math.max(n[c],1), da:da[c]/Math.max(n[c],1), rem: mb[c] > 0 ? 100*(1 - ma[c]/mb[c]) : 0});
   return {rows, tb, ta}; }
 
 Promise.all([getJSON('data/meta.json'), getJSON('data/cells.json'), getJSON('data/genes.json')]).then(([m, c, g]) => {
   META = m; G = g; N = c.x.length; NCL = m.clusters.length; CT = Uint8Array.from(m.clusters.map(k => k.ct));
-  X = Float32Array.from(c.x); Y = Float32Array.from(c.y); UX = Float32Array.from(c.ux); UY = Float32Array.from(c.uy); CL = Uint8Array.from(c.cl); CH = Uint8Array.from(c.ch);
+  X = Float32Array.from(c.x); Y = Float32Array.from(c.y); UX = Float32Array.from(c.ux); UY = Float32Array.from(c.uy); CL = Uint8Array.from(c.cl); CH = Uint8Array.from(c.ch); AN = Uint8Array.from(c.an);
   NB = Float32Array.from(c.nb); NA = Float32Array.from(c.na); SB = NB; SA = NA; TB = Float32Array.from(c.tb); RD = Float32Array.from(c.rd); MT = Float32Array.from(c.mt); MTC = Float32Array.from(c.mtc);
   RANGE = CHIPNAME.map((_, k) => { let s = -1, e = -1; for (let i = 0; i < N; i++) if (CH[i] === k){ if (s < 0) s = i; e = i + 1; } return [s, e]; });
   G.pos = {}; G.names.forEach((x,i) => G.pos[x] = i); G.lower = G.names.map(x => (x + ' ' + (G.desc[x] || '')).toLowerCase());
@@ -307,7 +312,7 @@ function computeRange(){
     const lo = q(Math.min(S.pmin, S.pmax)); let hi = q(Math.max(S.pmin, S.pmax)); if (!(hi > lo)) hi = lo + 1e-6;
     const inR = va => { let k = 0; for (let i = s0; i < e0; i++){ const v = rawVal(i, mode, va); if (mode === 'gene' && !(v > 0)) continue; if (v >= lo && v <= hi) k++; } return k; };
     CR = {mode, lo, hi, n: vals.length, total: e0 - s0, cnt: {b: ONEV(mode) ? null : inR('b'), a: inR('a')}}; }
-  $('ctl-range').hidden = !CR; $('p-read').textContent = CR ? '= ' + fmtVal(CR.mode, CR.lo) + ' to ' + fmtVal(CR.mode, CR.hi) : '';
+  $('ctl-range').classList.toggle('off', !CR); ['p-min','p-max','p-reset','p-hide'].forEach(id => { $(id).disabled = !CR; }); $('p-read').textContent = CR ? '= ' + fmtVal(CR.mode, CR.lo) + ' to ' + fmtVal(CR.mode, CR.hi) : 'Applies when cells are colored by a gene, a cell-type score, transcripts per cell, mitochondrial share or the share removed.';
   const c = $('p-count'); c.textContent = '';
   if (CR){ const pc = k => fmt(k) + ' of ' + fmt(CR.total) + ' cells (' + fmt(100*k/CR.total, 1) + '%)';
     c.textContent = (ONEV(CR.mode) || S.layout === 'tu') ? 'In range: ' + pc(CR.cnt[ONEV(CR.mode) ? 'a' : S.variant]) : 'In range: before ' + pc(CR.cnt.b) + '; after SPARKLE ' + pc(CR.cnt.a); } }
@@ -327,7 +332,7 @@ function draw(v){
   const [s0, e0] = RANGE[S.chip]; const layers = new Map(), dim = [];
   const put = (col, i) => { let a = layers.get(col); if (!a){ a = []; layers.set(col, a); } a.push(i); };
   for (let i = s0; i < e0; i++){
-    if (isCat(sp.mode)){ if (sp.mode === 'cluster' ? (S.iso >= 0 && CL[i] !== S.iso) : (S.isoT >= 0 && CT[CL[i]] !== S.isoT)) dim.push(i); else put(catCol(i, sp.mode), i); }
+    if (isCat(sp.mode)){ if (sp.mode === 'cluster' ? (S.iso >= 0 && CL[i] !== S.iso) : sp.mode === 'animal' ? (AN[i] === 0 || (S.isoA > 0 && AN[i] !== S.isoA)) : (S.isoT >= 0 && CT[CL[i]] !== S.isoT)) dim.push(i); else put(catCol(i, sp.mode), i); }
     else { const v = rawVal(i, sp.mode, sp.variant);
       if (sp.mode === 'gene' && !(v > 0)){ if (!S.hide) dim.push(i); continue; }
       if (S.hide && (v < CR.lo || v > CR.hi)) continue;
@@ -341,15 +346,15 @@ function draw(v){
     for (let k = 0; ; k += 500){ let any = false; byCol.forEach((l, col) => { if (k < l.length){ any = true; dot(l.slice(k, k+500), col, S.op); } }); if (!any) break; } }
   else ramp.forEach(col => { if (layers.has(col)) dot(layers.get(col), col, S.op); });
   ctx.globalAlpha = 1;
-  if (isCat(sp.mode) && sp.space === 'umap'){ ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (isCat(sp.mode) && sp.mode !== 'animal' && sp.space === 'umap'){ ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     META.clusters.forEach(c => { if (!c.cnt[S.chip] || (sp.mode === 'cluster' ? (S.iso >= 0 && c.id !== S.iso) : (S.isoT >= 0 && c.ct !== S.isoT))) return; const sx = tf.x + c.u[0]*tf.k, sy = tf.y - c.u[1]*tf.k; if (sx < 0 || sy < 0 || sx > w || sy > h) return;
       ctx.lineWidth = 3; ctx.strokeStyle = css.stage; ctx.strokeText(String(c.id), sx, sy); ctx.fillStyle = css.ink; ctx.fillText(String(c.id), sx, sy); }); }
   if (sp.space === 'tissue'){ const bar = niceBar(120/tf.k), px = bar*tf.k; ctx.fillStyle = S.bg === 'img' ? '#ffffff' : css.ink; ctx.fillRect(12, h-18, px, 3); ctx.font = '11px Inter, system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(bar >= 1000 ? (bar/1000) + ' mm' : bar + ' µm', 12, h-24); } }
-function catCol(i, mode){ return mode === 'ctype' ? TCOL[CT[CL[i]]] : PAL[CL[i] % PAL.length]; }
+function catCol(i, mode){ return mode === 'ctype' ? TCOL[CT[CL[i]]] : mode === 'animal' ? ACOL[(AN[i] - 1) % ACOL.length] : PAL[CL[i] % PAL.length]; }
 function niceBar(um){ const s = [10,20,50,100,200,500,1000,2000]; return s.find(x => x >= um*0.6) || 2000; }
 function redraw(){ if (VL){ draw(VL); draw(VR); } }
 function heads(){
-  const name = sp => ({cluster:'Clusters', ctype:'Putative cell types', score:'Score: ' + META.scoreTypes[S.stype].name, gene: GENE ? GENE.name : 'Gene', umi:'Transcripts per cell (rRNA and mitochondrial genes not counted)', mito:'Mitochondrial share', rem:'Share removed by SPARKLE'}[sp.mode]);
+  const name = sp => ({cluster:'Clusters', ctype:'Putative cell types', animal:'Animals', score:'Score: ' + META.scoreTypes[S.stype].name, gene: GENE ? GENE.name : 'Gene', umi:'Transcripts per cell (rRNA and mitochondrial genes not counted)', mito:'Mitochondrial share', rem:'Share removed by SPARKLE'}[sp.mode]);
   const vn = x => x === 'b' ? 'before' : 'SPARKLE';
   [[VL,'left'],[VR,'right']].forEach(([v, s]) => { const sp = panelSpec(v); let t = sp.space === 'tissue' ? 'Sections, ' + SNAME[S.chip] + ' (chip ' + CHIPNAME[S.chip] + ')' : 'UMAP, ' + SNAME[S.chip];
     if (S.layout !== 'tu') t = (v.side === 'L' ? 'Before correction' : 'After SPARKLE') + (sp.space === 'umap' ? ', UMAP' : '');
@@ -378,7 +383,7 @@ function tip(v, e){
   const c = META.clusters[CL[best]]; tipEl = el('div', 'tip');
   const line = (t, k) => { const s = el(k ? 'span' : 'b', k ? 'k' : '', t); tipEl.appendChild(s); tipEl.appendChild(document.createElement('br')); };
   if (GENE) line(GENE.name + ': ' + fmt(GENE.cb[best]) + ' before / ' + fmt(GENE.ca[best], 1) + ' after SPARKLE', false);
-  line('C' + c.id + ' · ' + c.label + (c.ct !== 20 ? ' (' + c.conf + ')' : ''), !!GENE);
+  line('C' + c.id + ' · ' + c.label + (c.ct !== 20 ? ' (' + c.conf + ')' : ''), !!GENE); line(AN[best] ? 'Animal ' + AN[best] : 'Outside the animals', true);
   if (SCORE && S.mode === 'score') line(META.scoreTypes[S.stype].name + ' score: ' + fmt(rawVal(best, 'score', 'a'), 1) + ' SD', true);
   line(fmt(NB[best]) + ' / ' + fmt(NA[best], 0) + ' transcripts without rRNA and mitochondrial genes (before / after)', true);
   line(fmt(TB[best]) + ' transcripts in all, ' + fmt(RD[best], 0) + '% rRNA', true);
@@ -391,8 +396,16 @@ function tip(v, e){
 /* ---------- side panel ---------- */
 function setIso(c){ S.iso = S.iso === c ? -1 : c; renderLegend(); renderTables(); redraw(); }
 function setIsoT(t){ S.isoT = S.isoT === t ? -1 : t; renderLegend(); redraw(); }
+function setIsoA(a){ S.isoA = S.isoA === a ? 0 : a; renderLegend(); redraw(); }
 function renderLegend(){
   const box = $('card-legend'); box.textContent = '';
+  if (S.mode === 'animal'){
+    box.appendChild(el('h3', '', 'Animals, ' + SNAME[S.chip] + ' (click to highlight)'));
+    const lg = el('div', 'lg'); META.animals.filter(a => a.ch === S.chip).forEach(a => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.isoA === a.an && a.an > 0 ? 'true' : 'false');
+      const sw = el('span', 'sw'); sw.style.background = a.an ? ACOL[(a.an - 1) % ACOL.length] : css.zero; b.appendChild(sw); b.appendChild(el('b', 'num', a.an ? '#' + a.an : ''));
+      b.appendChild(el('span', '', a.an ? 'Animal ' + a.an : 'Outside the animals')); b.appendChild(el('span', '', fmt(a.n)));
+      if (a.an) b.addEventListener('click', () => setIsoA(a.an)); lg.appendChild(b); }); box.appendChild(lg);
+    box.appendChild(el('p', 'muted', 'Cell bins closer than 320 µm are linked; groups of at least 500 cell bins count as animals, numbered from the largest. Counts are kept cells.')); return; }
   if (S.mode === 'cluster'){
     box.appendChild(el('h3', '', 'Clusters, ' + SNAME[S.chip] + ' (click to highlight)'));
     const lg = el('div', 'lg'); META.clusters.forEach(c => { if (!c.cnt[S.chip]) return; const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.iso === c.id ? 'true' : 'false');
@@ -426,6 +439,7 @@ function renderGeneCard(){
   const pills = el('div', 'pills'); pills.appendChild(el('span', 'pill on', 'Highest in C' + top[0].c));
   CHIPNAME.forEach((c, k) => { const r2 = G.fit[c].r2[gi]; pills.appendChild(el('span', 'pill' + (r2 !== null && r2 >= 0.01 ? ' on' : ''), SNAME[k] + ': ' + (r2 === null ? 'not fitted' : r2 >= 0.01 ? 'corrected, R² ' + fmt(r2, 2) : 'unchanged, R² ' + fmt(Math.abs(r2) < 0.005 ? 0 : r2, 2)))); });
   if (G.excl.includes(name)) pills.appendChild(el('span', 'pill', 'left out of normalization and clustering'));
+  if (G.nch && G.nch[gi] < CHIPNAME.length) pills.appendChild(el('span', 'pill', 'in the reference of ' + G.nch[gi] + ' of ' + CHIPNAME.length + ' chips; zero on the others'));
   box.appendChild(pills);
   const kv = el('div', 'kv'), row = (k, v) => { kv.appendChild(el('span', '', k)); kv.appendChild(el('span', 'num', v)); };
   CHIPNAME.forEach((c, k) => { const b = g.stats.tb[k], a = g.stats.ta[k]; row(SNAME[k] + ', before → after', fmt(b) + ' → ' + fmt(a)); row(SNAME[k] + ' removed', b ? fmt(100*(1 - a/b), 1) + '%' : 'n/a'); });
@@ -436,7 +450,7 @@ function renderGeneCard(){
   top.slice(0,8).forEach(r => { const b = el('div', 'bar'), bl = el('div', 'bl'); bl.appendChild(el('span', '', 'C' + r.c + ' ' + META.clusters[r.c].label)); bl.appendChild(el('span', 'num', fmt(r.mb,2) + ' / ' + fmt(r.ma,2)));
     const tr = el('div', 'tr'), ib = el('i', 'b'), ia = el('i', 'a'); ib.style.width = (100*r.mb/mx) + '%'; ia.style.width = (100*r.ma/mx) + '%'; tr.appendChild(ib); tr.appendChild(ia); b.appendChild(bl); b.appendChild(tr); bars.appendChild(b); });
   box.appendChild(bars);
-  box.appendChild(el('p', 'muted', 'Means of log1p(transcripts per 1,000) over the four chips; sizes exclude rRNA and mitochondrial genes.')); }
+  box.appendChild(el('p', 'muted', 'Means of log1p(transcripts per 1,000) over the six chips; sizes exclude rRNA and mitochondrial genes.')); }
 
 /* ---------- gene search ---------- */
 function setupSearch(){
@@ -462,7 +476,7 @@ function pick(name){ $('gene-input').value = name; $('gene-sugg').hidden = true;
 function segSet(id, v){ $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v) ? 'true' : 'false')); }
 function seg(id, fn){ $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { segSet(id, b.dataset.v); fn(b.dataset.v); })); }
 function refresh(){ computeRange(); heads(); renderKey(); renderGeneCard(); redraw(); }
-function setChip(k){ S.chip = k; S.iso = -1; S.isoT = -1; segSet('seg-chip', k); fitAll(); renderLegend(); refresh(); loadImage(k).then(redraw).catch(e => status('Could not load the ssDNA image: ' + e.message)); if (S.bg === 'oom') loadTiles(k).then(redraw).catch(e => status('Could not load the out-of-mask map: ' + e.message)); }
+function setChip(k){ S.chip = k; S.iso = -1; S.isoT = -1; S.isoA = 0; segSet('seg-chip', k); fitAll(); renderLegend(); refresh(); loadImage(k).then(redraw).catch(e => status('Could not load the ssDNA image: ' + e.message)); if (S.bg === 'oom') loadTiles(k).then(redraw).catch(e => status('Could not load the out-of-mask map: ' + e.message)); }
 function setup(){
   readCss(); buildRamp();
   VL = new View($('cv-left'), 'L'); VR = new View($('cv-right'), 'R'); attach(VL); attach(VR);
@@ -493,11 +507,11 @@ function renderStatic(){
   const C = CHIPNAME.map(c => META.chip[c]), D = C.map(c => c.diag);
   const t = $('tiles'); t.textContent = '';
   const nType = META.types.filter(x => x.n && x.id !== 20).length, labeled = META.clusters.filter(c => c.ct !== 20);
-  [[fmt(C.reduce((a, c) => a + c.kept, 0)), 'cells kept, 4 chips'], [fmt(G.names.length), 'genes detected in ≥3 cells'], [String(NCL), 'Leiden clusters'], [String(nType), 'putative cell types'],
+  [[fmt(C.reduce((a, c) => a + c.kept, 0)), 'cells kept, 6 chips'], [fmt(G.names.length), 'genes detected in ≥3 cells'], [String(NCL), 'Leiden clusters'], [String(nType), 'putative cell types'],
    [rng(C.map(c => c.rd_obs), 0, '%'), 'of in-mask transcripts are rRNA'], [rng(C.map(c => c.pct_in_excl), 0, '%'), 'of other transcripts fall inside cell masks'],
    [D.map(d => d.lambda_um).filter((v, i, a) => a.indexOf(v) === i).join(' / ') + ' µm', 'selected λ, all chips'], [rng(C.map(c => c.pct_removed_excl), 0, '%'), 'removed by SPARKLE, without rRNA and mitochondrial genes']]
     .forEach(x => { const d = el('div', 'tile'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); t.appendChild(d); });
-  $('leak-finding').innerHTML = 'Yes, although much of the out-of-mask signal on these chips is a chip-wide background. In the analyzed region of each chip, <b>' + rng(C.map(c => 100 - c.pct_out), 0, '%') + '</b> of all transcripts fall inside the cell masks. rRNA (the rDNA-locus genes LOC123469324, LOC123469325 and LOC123469326, and other annotated rRNA genes) makes up ' + rng(C.map(c => c.rd_region), 0, '%') + ' of the transcripts in the region and ' + rng(C.map(c => c.rd_obs), 0, '%') + ' of those inside masks. Without rRNA and mitochondrial genes, <b>' + rng(C.map(c => c.pct_in_excl), 0, '%') + '</b> of transcripts are inside masks. Out-of-mask counts track the expression of nearby cells for about half of the genes (' + rng(D.map(d => 100*d.n_genes_corrected/d.n_genes), 0, '%') + ' pass SPARKLE\'s R² ≥ 0.01 gate). SPARKLE removed ' + rng(C.map(c => c.pct_removed), 0, '%') + ' of in-mask transcripts in all and <b>' + rng(C.map(c => c.pct_removed_excl), 0, '%') + '</b> of those that are neither rRNA nor mitochondrial. The fitted decay length was ' + D.map(d => d.lambda_um).filter((v, i, a) => a.indexOf(v) === i).join(' and ') + ' µm on every chip, the top of the search grid, so the out-of-mask signal is broad and regional, not a short-range halo around each cell. Marker genes became slightly more confined to their clusters, at the cost of some signal in their own cells (table below).';
+  $('leak-finding').innerHTML = 'Yes, although much of the out-of-mask signal, above all on the four 2026 chips, is a chip-wide background. In the analyzed region of each chip, <b>' + rng(C.map(c => 100 - c.pct_out), 0, '%') + '</b> of all transcripts fall inside the cell masks. rRNA (the rDNA-locus genes LOC123469324, LOC123469325 and, in the 2026 reference, LOC123469326, and other annotated rRNA genes) makes up ' + rng(C.map(c => c.rd_region), 0, '%') + ' of the transcripts in the region and ' + rng(C.map(c => c.rd_obs), 0, '%') + ' of those inside masks. Without rRNA and mitochondrial genes, <b>' + rng(C.map(c => c.pct_in_excl), 0, '%') + '</b> of transcripts are inside masks. Out-of-mask counts track the expression of nearby cells for about half of the genes (' + rng(D.map(d => 100*d.n_genes_corrected/d.n_genes), 0, '%') + ' pass SPARKLE\'s R² ≥ 0.01 gate). SPARKLE removed ' + rng(C.map(c => c.pct_removed), 0, '%') + ' of in-mask transcripts in all and <b>' + rng(C.map(c => c.pct_removed_excl), 0, '%') + '</b> of those that are neither rRNA nor mitochondrial. The fitted decay length was 300 µm, the top of the search grid, on ' + D.filter(d => d.lambda_um === 300).length + ' of ' + D.length + ' chips' + (D.some(d => d.lambda_um !== 300) ? ' (' + D.map((d, k) => d.lambda_um !== 300 ? d.lambda_um + ' µm on ' + SNAME[k] : '').filter(Boolean).join(', ') + ')' : '') + ', so the out-of-mask signal is broad and regional, not a short-range halo around each cell. Marker genes became slightly more confined to their clusters, at the cost of some signal in their own cells (table below).';
   const hd = ['Sample (chip)','Cells (SAW, kept)','Transcripts in region','Inside cell masks','rRNA share inside masks','Inside masks, without rRNA and mito','λ','Genes corrected','Removed, all genes','Removed, without rRNA and mito','Median per cell, before','Median, after','Median genes per cell','Median mitochondrial share, before','After'];
   $('t-chip').innerHTML = '<thead><tr>' + hd.map((h,i) => '<th' + (i ? ' class="n"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + CHIPNAME.map((c, k) => { const x = C[k], d = D[k]; return '<tr><td>' + esc(SNAME[k]) + ' (' + esc(c) + ')</td>' +
     [fmt(d.n_cells_cellbin) + ' / ' + fmt(x.kept), fmt(d.region_counts/1e6,1) + ' M', fmt(100 - x.pct_out,1) + '%', fmt(x.rd_obs,1) + '%', fmt(x.pct_in_excl,1) + '%', d.lambda_um + ' µm', fmt(d.n_genes_corrected) + ' of ' + fmt(d.n_genes), fmt(x.pct_removed,1) + '%', fmt(x.pct_removed_excl,1) + '%', fmt(x.med_m_obs), fmt(x.med_m_sp), fmt(x.med_genes), fmt(x.mt_med_b,1) + '%', fmt(x.mt_med_a,1) + '%'].map(v => '<td class="n">' + esc(v) + '</td>').join('') + '</tr>'; }).join('') + '</tbody>';
@@ -507,13 +521,13 @@ function renderStatic(){
   $('t-conf').innerHTML = '<thead><tr><th>Cluster</th><th>Marker genes</th><th class="n">In source, before</th><th class="n">In source, after</th><th class="n">Kept in source</th><th class="n">Other cells with the markers, before</th><th class="n">After</th></tr></thead><tbody>' +
     META.conf.map(r => '<tr><td><button type="button" class="clno" data-c="' + esc(r.cluster) + '" style="border-left-color:' + PAL[+r.cluster % PAL.length] + '">C' + esc(r.cluster) + '</button> ' + esc(META.clusters[+r.cluster].label) + '</td><td>' + r.genes.map(g => '<button type="button" class="gene" data-g="' + esc(g) + '" title="' + esc(G.desc[g] || '') + '">' + esc(g) + '</button>').join(' ') + '</td>' +
       [r.in_before, r.in_after, r.kept_in_source, r.off_before, r.off_after].map(x => '<td class="n">' + fmt(x, 1) + '%</td>').join('') + '</tr>').join('') + '</tbody>';
-  $('caveat-box').innerHTML = '<b>How far to trust the correction.</b> SPARKLE treats out-of-mask transcripts that are predictable from neighboring cells as leakage. On these chips several animals lie far apart, the analyzed region is almost the whole chip, and most transcripts in it are rRNA spread over the chip surface, so much of the out-of-mask pool is a chip-wide background and not RNA that diffused a short distance from a cell. With λ at the top of the grid on all four chips the subtraction behaves like a regional background removal: it also takes ' + rng(META.conf.map(r => 100 - r.kept_in_source), 0, '%') + ' of marker signal from cells inside the source cluster. Use the "Before vs SPARKLE" panels to check genes that matter to you, and treat corrected counts as an alternative view rather than ground truth.';
+  $('caveat-box').innerHTML = '<b>How far to trust the correction.</b> SPARKLE treats out-of-mask transcripts that are predictable from neighboring cells as leakage. Each chip carries several animals, and on the 2026 chips the analyzed region is almost the whole chip and most transcripts in it are rRNA spread over the chip surface, so much of the out-of-mask pool is a chip-wide background and not RNA that diffused a short distance from a cell. With λ at or near the top of the grid on every chip the subtraction behaves like a regional background removal: it also takes ' + rng(META.conf.map(r => 100 - r.kept_in_source), 0, '%') + ' of marker signal from cells inside the source cluster. Use the "Before vs SPARKLE" panels to check genes that matter to you, and treat corrected counts as an alternative view rather than ground truth.';
   document.body.addEventListener('click', e => { const g = e.target.closest('.gene'); if (g){ pick(g.dataset.g); window.scrollTo({top: 0, behavior: 'smooth'}); return; } const c = e.target.closest('.clno'); if (c && c.dataset.c !== undefined && !c.closest('#de-chips')) setIso(+c.dataset.c); });
   drawLam(); const ro2 = new ResizeObserver(drawLam); ro2.observe($('fig-lam'));
   $('foot').innerHTML = footer(); }
 function drawLam(){
   if (!META) return; const s = $('fig-lam').querySelector('svg'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
-  const m = {l: 54, r: 14, t: 16, b: 36}, grid = META.chip[CHIPNAME[0]].diag.lambda_grid, cols = ['#2a78d6', '#eb6834', '#0e8f86', '#b07aa1'];
+  const m = {l: 54, r: 14, t: 16, b: 36}, grid = META.chip[CHIPNAME[0]].diag.lambda_grid, cols = ['#8a8f98', '#4d5bd1', '#2a78d6', '#eb6834', '#0e8f86', '#b07aa1'];
   const ser = CHIPNAME.map(c => { const r = META.chip[c].diag.lambda_rss, mn = Math.min(...r); return r.map(v => v/mn); });
   const ymax = Math.max(...ser.flat()), lx = v => m.l + (W-m.l-m.r)*(Math.log(v) - Math.log(grid[0]))/(Math.log(grid[grid.length-1]) - Math.log(grid[0])), ly = v => H - m.b - (H-m.t-m.b)*(v-1)/(ymax-1);
   let out = ''; [1, 1 + (ymax-1)/2, ymax].forEach(v => { out += '<line x1="' + m.l + '" x2="' + (W-m.r) + '" y1="' + ly(v) + '" y2="' + ly(v) + '" stroke="' + css.rule + '"/><text x="' + (m.l-6) + '" y="' + (ly(v)+4) + '" text-anchor="end" font-size="11" fill="' + css.muted + '">' + v.toFixed(2) + '×</text>'; });
@@ -535,7 +549,13 @@ function sortable(table, cols, rows, key, render){
 const clBtn = c => '<button type="button" class="clno" data-c="' + c + '" aria-pressed="' + (S.iso === c ? 'true' : 'false') + '" style="border-left-color:' + PAL[c % PAL.length] + '">C' + c + '</button>';
 const gBtn = g => '<button type="button" class="gene" data-g="' + esc(g) + '">' + esc(g) + '</button>';
 const scTxt = m => 'C' + m.best + ' ' + m.label + ' (r ' + fmt(m.r, 2) + ')';
-function renderTables(){
+function renderAnimals(){
+  const rows = META.animals.filter(a => a.an > 0), K = META.classes.map((k, i) => ({k, i})).filter(x => rows.some(r => r.cls[x.i] > 0));
+  const cols = [{h:'Sample', v:r => r.ch, f:r => esc(SNAME[r.ch])}, {h:'Animal', n:1, v:r => r.an, f:r => '#' + r.an}, {h:'Cell bins', n:1, v:r => r.all, f:r => fmt(r.all)}, {h:'Kept cells', n:1, v:r => r.n, f:r => fmt(r.n)}]
+    .concat(K.map(({k, i}) => ({h:k + ', %', n:1, v:r => r.cls[i]/Math.max(r.n, 1), f:r => fmt(100*r.cls[i]/Math.max(r.n, 1), 1)})));
+  sortable($('t-an'), cols, rows, 'an', renderAnimals);
+  $('an-note').innerHTML = 'One row per animal: share of its kept cells in each class of putative cell types. Animals are separate individuals of one sample, so they show how much composition varies within a chip; sections cut at different planes sample different organs, which accounts for much of that variation. Chip and treatment remain confounded. On the 2025 chips neighboring animals touch, so some rows hold more than one animal.'; }
+function renderTables(){ renderAnimals();
   const confTag = c => c === 'unresolved' ? '<span class="conf">unresolved</span>' : '<span class="conf ' + c + '">' + c + '</span>';
   const cols = [{h:'Cluster', v:r => r.id, f:r => clBtn(r.id)}, {h:'Putative cell type', v:r => r.label, f:r => '<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + TCOL[r.ct] + '"></span>' + esc(r.label)},
     {h:'Confidence', v:r => ({strong:3, moderate:2, weak:1, unresolved:0}[r.conf]), f:r => confTag(r.conf)}, {h:'Evidence', v:r => r.ev, f:r => esc(r.ev)}, {h:'Basis', v:r => r.basis, f:r => esc(r.basis)},
@@ -553,7 +573,9 @@ function renderCT(){
     {h:'Spatial clusters', v:r => r.clusters[0], f:r => r.clusters.map(k => clBtn(k)).join(' ')}, {h:'Single-cell clusters of this type', v:r => r.sc.length, f:r => r.sc.length ? r.sc.map(k => 'C' + k).join(', ') : 'none'},
     {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)}].concat(CHIPNAME.map((c, k) => ({h:SNAME[k] + ', % of cells', n:1, v:r => r.cnt[k]/tot[k], f:r => fmt(100*r.cnt[k]/tot[k], 1) + '%'})));
   sortable($('t-ct'), cols, rows, 'ct', renderCT);
-  $('ct-note').innerHTML = 'Each chip holds sections of several animals cut at different planes, and there is one chip per clone and treatment, so differences in composition between chips cannot be attributed to PFOA. The epidermal clusters differ most between chips: the premolt program (chitinases, molting-fluid proteases) is absent from LRV01 PFOA, where cuticle-secretion clusters dominate, which is what animals at different points of the molt cycle would show. A single-cell cell type was carried over to a spatial cluster only when the profiles correlated at r ≥ ' + META.rule.r + ' with a margin of ' + META.rule.margin + ' over every other class; muscle and the foregut or hindgut cluster have no single-cell counterpart and rest on markers and position alone. Neurons, germline progenitors and embryonic progenitors are single-cell cell types without a spatial cluster of their own; the Cell-type score view shows where their markers concentrate. Per-cell scores are noisy: among cells with a top score of at least ' + META.cellCall.z + ' SD (' + fmt(META.cellCall.pct_called, 0) + '% of cells), the top-scoring class agrees with the class of the cell\'s cluster in ' + fmt(META.cellCall.pct_class_agree, 0) + '% of cases.'; }
+  const noSp = META.types.filter(t => t.id !== 20 && !t.clusters.length && t.sc.length).map(t => t.name.toLowerCase()), noSc = META.types.filter(t => t.id !== 20 && t.clusters.length && !t.sc.length).map(t => t.name.toLowerCase());
+  const pm = META.clusters.filter(c => c.label === 'Epidermis, premolt'), pmShare = CHIPNAME.map((c, k) => pm.reduce((a, x) => a + x.cnt[k], 0) / tot[k]), pmLow = SNAME.filter((n, k) => pmShare[k] < 0.005);
+  $('ct-note').innerHTML = 'Each chip holds sections of several animals cut at different planes. The 2026 chips are one per clone and treatment and the two 2025 chips are separate samples, so differences in composition between chips cannot be attributed to PFOA. The epidermal clusters differ most between chips' + (pm.length && pmLow.length ? ': the premolt program (chitinases, molting-fluid proteases; ' + pm.map(c => 'C' + c.id).join(', ') + ') is nearly absent from ' + pmLow.join(' and ') + ', where cuticle-secretion clusters dominate, which is what animals at different points of the molt cycle would show' : '') + '. Each joint cluster took the label that most of its cells carried in the 2026 four-chip analysis, and a single-cell cell type counts as confirmed only when the profiles correlate at r ≥ ' + META.rule.r + ' with a margin of ' + META.rule.margin + ' over every other class.' + (noSc.length ? ' Without a single-cell counterpart, resting on markers and position alone: ' + noSc.join(', ') + '.' : '') + (noSp.length ? ' Single-cell cell types without a spatial cluster of their own: ' + noSp.join('; ') + '. The Cell-type score view shows where their markers concentrate.' : '') + ' Per-cell scores are noisy: among cells with a top score of at least ' + META.cellCall.z + ' SD (' + fmt(META.cellCall.pct_called, 0) + '% of cells), the top-scoring class agrees with the class of the cell\'s cluster in ' + fmt(META.cellCall.pct_class_agree, 0) + '% of cases.'; }
 function renderDE(){
   segSet('seg-de', S.deView); const chips = $('de-chips'), head = $('de-head'), t = $('t-de'); chips.textContent = '';
   if (S.deView === 'markers'){
@@ -565,7 +587,7 @@ function renderDE(){
     DE_HEAD = cols; DE_ROWS = sortable(t, cols, c.markers, 'mk', renderDE);
   } else if (S.deView === 'gene'){
     if (!GENE){ head.textContent = 'Select a gene (search box, chips or any gene name in the tables) to see it across clusters.'; t.innerHTML = ''; DE_ROWS = []; return; }
-    head.textContent = GENE.name + (G.desc[GENE.name] ? ' (' + G.desc[GENE.name] + ')' : '') + ' in every cluster, all four chips: mean log1p(transcripts per 1,000) and detection before and after SPARKLE (detection after correction counts cells keeping at least 0.5 transcripts). Computed in the page from the loaded counts.';
+    head.textContent = GENE.name + (G.desc[GENE.name] ? ' (' + G.desc[GENE.name] + ')' : '') + ' in every cluster, all six chips: mean log1p(transcripts per 1,000) and detection before and after SPARKLE (detection after correction counts cells keeping at least 0.5 transcripts). Computed in the page from the loaded counts.';
     const cols = [{h:'Cluster', v:r => r.c, f:r => clBtn(r.c)}, {h:'Label', v:r => META.clusters[r.c].label, f:r => esc(META.clusters[r.c].label)}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)},
       {h:'Mean, before', n:1, v:r => r.mb, f:r => fmt(r.mb,3)}, {h:'Mean, SPARKLE', n:1, v:r => r.ma, f:r => fmt(r.ma,3)}, {h:'% cells, before', n:1, v:r => r.db, f:r => fmt(100*r.db,1)}, {h:'% cells, SPARKLE', n:1, v:r => r.da, f:r => fmt(100*r.da,1)}, {h:'Change in mean', n:1, v:r => -r.rem, f:r => r.mb > 0 ? fmt(-r.rem,1) + '%' : 'n/a'}];
     DE_HEAD = cols; DE_ROWS = sortable(t, cols, GENE.stats.rows, 'gx', renderDE);
@@ -581,84 +603,86 @@ $('de-copy').addEventListener('click', () => {
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { status('Table copied as tab-separated text.'); setTimeout(() => status(''), 2500); }, fallback); else fallback(); });
 function footer(){
   const q = META.qc;
-  return '<p>Data: BGI Stereo-seq delivery F25A430002532 (kit Stereo-seq T FF V1.3), chips Y40356J4 (LRV01 Control), Y40356P4 (LRV01 PFOA), Y40358FC (LR2_361 Control) and Y40356J2 (LR2_361 PFOA), processed by the provider with SAW 8.2.1. Cells are SAW\'s ssDNA nucleus masks expanded by 10 DNBs (5 µm; <i>adjusted.cellbin.gef</i>). Each DNB of <i>raw.gef</i> in the bounding box of the cells plus 200 µm was assigned to the cell whose 32-point border polygon contains it (overlaps to the nearest centroid); the rest form the out-of-mask layer. Each chip carries sections of several animals, so the analyzed region is almost the whole chip.</p>' +
-    '<p>SPARKLE (Wang, Zhu, Li and Wei, bioRxiv 2026, doi 10.64898/2026.08.12.744394) was run as a re-implementation that follows the authors\' reference code (stambient 0.1.4) and its defaults, with the same settings as for the 2025 chips: out-of-mask DNBs pooled in 50 µm bins, truncated exponential kernel with a 200 µm radius, λ chosen from 10 to 300 µm on the 50 genes with the most out-of-mask transcripts per DNB, a non-negative zero-intercept area-weighted least-squares coefficient per gene, correction only where R² ≥ 0.01, and the quadratic self-confidence shrinkage 1/(1+(s/p90)²) before subtracting the predicted inflow and truncating at zero. The script was rewritten to read <i>raw.gef</i> in pieces; on 2025 chip A04337G2 it reproduces the earlier output exactly. Sensitivity runs with other bin sizes and radii were not repeated for these chips.</p>' +
-    '<p>Cells were kept with at least 50 transcripts and 20 genes before correction and 20 transcripts after, counting only transcripts that are neither rRNA nor mitochondrial (' + CHIPNAME.map((c, k) => fmt(q[c].kept) + ' of ' + fmt(q[c].cells) + ' on ' + SNAME[k]).join(', ') + '). This differs from the 2025 analysis, which counted all transcripts; here rRNA is most of each cell\'s count. rRNA genes (the three rDNA-locus genes and every other annotated rRNA gene) and the mitochondrial genes (YC34_*) were left out of size factors and variable-gene selection. Mitochondrial share is the mitochondrial genes as a share of a cell\'s transcripts other than rRNA. 2,000 variable genes, 40 principal components, Harmony by chip, 20 neighbors on 30 components, Leiden resolution 0.6 and UMAP. Gene names, GO terms and domains come from MyGene.info (NCBI Gene records for <i>D. magna</i>). All settings are listed under Methods and parameters. Analysis: Ang Lab, Penn State College of Medicine. Built 2026-12-07.</p>'; }
+  return '<p>Data: two BGI Stereo-seq deliveries. 2025, F25A430000350-01 (kit Stereo-seq T FF V1.2, SAW 8.1.1, RefSeq annotation GCF_020631705.1): chips A04337G2 (Sample 2) and A04337G5 (Sample 3). 2026, F25A430002532 (kit Stereo-seq T FF V1.3, SAW 8.2.1): chips Y40356J4 (LRV01 Control), Y40356P4 (LRV01 PFOA), Y40358FC (LR2_361 Control) and Y40356J2 (LR2_361 PFOA). Cells are SAW cell bins: ssDNA nucleus masks expanded by 10 DNBs (5 µm; <i>adjusted.cellbin.gef</i>). Each DNB of <i>raw.gef</i> near the cells was assigned to the cell whose 32-point border polygon contains it (overlaps to the nearest centroid); the rest form the out-of-mask layer.</p>' +
+    '<p>SPARKLE (Wang, Zhu, Li and Wei, bioRxiv 2026, doi 10.64898/2026.08.12.744394) was run per chip as a re-implementation that follows the authors\' reference code (stambient 0.1.4) and its defaults: out-of-mask DNBs pooled in 50 µm bins, truncated exponential kernel with a 200 µm radius, λ chosen from 10 to 300 µm on the 50 genes with the most out-of-mask transcripts per DNB, a non-negative zero-intercept area-weighted least-squares coefficient per gene, correction only where R² ≥ 0.01, and the quadratic self-confidence shrinkage 1/(1+(s/p90)²) before subtracting the predicted inflow and truncating at zero. The corrected counts are those of the two earlier explorers; SPARKLE was not run again for this page.</p>' +
+    '<p>The six chips were analyzed together. Cells were kept with at least 50 transcripts and 20 genes before correction and 20 transcripts after, counting only transcripts that are neither rRNA nor mitochondrial (' + CHIPNAME.map((c, k) => fmt(q[c].kept) + ' of ' + fmt(q[c].cells) + ' on ' + SNAME[k]).join(', ') + '). This is the rule of the 2026 analysis; the 2025 explorer counted all transcripts and kept more cells on its two chips. The two deliveries used different references: genes present in all six gene tables were used for size factors, variable genes, clustering and markers, and the other genes can still be viewed and read as zero on the chips whose reference lacks them. Mitochondrial genes carry different names in the two references (YC34_* in 2026, ATP6, COX1 and similar in 2025); both sets are left out of normalization and counted in the mitochondrial share. 2,000 variable genes, 40 principal components, Harmony by chip, 20 neighbors on 30 components, Leiden resolution 0.6 and UMAP. Animals are groups of cell bins linked at 320 µm with at least 500 cell bins. Gene names, GO terms and domains come from MyGene.info (NCBI Gene records for <i>D. magna</i>). All settings are listed under Methods and parameters. Analysis: Ang Lab, Penn State College of Medicine. Built 2026-12-09.</p>'; }
 }
 </script>
 <script>
 {
 'use strict';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const REP = 'SAW report (<SN>.report.html) and delivery tables', GEF = 'GEF files and SAW image outputs', HERE = 'This analysis (scripts sp01 to sp05)';
+const REP = 'SAW reports and delivery tables', GEF = 'GEF files and SAW image outputs', HERE = 'This analysis (scripts s01 to s05)', EARLY = 'Analyses behind the 2025 and 2026 explorers';
 const GROUPS = [
- {t:'1. Stereo-seq processing (SAW, run by the sequencing provider)', rows:[
-  ['Software','SAW 8.2.1, saw count',REP],
-  ['Command','saw count --id=<sample> --sn=<SN> --omics=transcriptomics --kit-version="Stereo-seq T FF V1.3" --sequencing-type=PE75_50+100 --chip-mask=<SN>.barcodeToPos.h5 --organism=Daphnia_magna --tissue=unknown --fastqs=<four lanes> --reference=<Daphnia_magna/saw> --image=<SN>_ssDNA.tif --memory=100',REP],
-  ['Chips and samples','Y40356J4 (LRV01 Control), Y40356P4 (LRV01 PFOA), Y40358FC (LR2_361 Control), Y40356J2 (LR2_361 PFOA)','ChipInfo.xls'],
-  ['Reference','the provider\'s D. magna SAW reference; gene names are RefSeq LOC identifiers with mitochondrial genes named YC34_*, as in the single-cell data',GEF],
-  ['Stain and cell segmentation','ssDNA image registered to the chip; SAW cell mask (<SN>_ssDNA_mask.tif)',GEF],
-  ['Cell border expansion','10 pixels, about 5 µm (<SN>_ssDNA_mask_edm_dis_10.tif, used for adjusted.cellbin.gef)',GEF],
-  ['Matrix resolution','bin1 DNB grid at 500 nm (raw.gef); cell borders stored as up to 32 points per cell',GEF],
-  ['Files used','raw.gef, adjusted.cellbin.gef and ssDNA_regist.tif of each chip; md5 sums matched the delivery\'s md5.txt',HERE],
-  ['Other SAW options','not set on the command line, so SAW 8.2.1 defaults apply',REP]]},
- {t:'2. Assigning transcripts to cells (this analysis)', rows:[
-  ['Inputs','<SN>.raw.gef (bin1 counts, all genes) and <SN>.adjusted.cellbin.gef (cell borders)',HERE],
-  ['Cell masks','each border polygon filled at DNB resolution (scikit-image); DNBs covered by two cells go to the nearer centroid (18 to 62 DNBs per chip)',HERE],
-  ['Region analyzed','bounding box of all cell borders plus 200 µm on each side; with several animals per chip this is nearly the whole chip',HERE],
-  ['Reading raw.gef','in pieces of 16 million records, two passes (occupied DNBs, then counts); same result as loading the file whole, checked on 2025 chip A04337G2',HERE],
-  ['In-mask layer','counts summed per cell ("before" counts)',HERE],
-  ['Out-of-mask layer','all other DNBs in the region, used to model leakage',HERE]]},
- {t:'3. Leakage correction (SPARKLE, re-implemented here)', rows:[
-  ['Implementation','written for this analysis to follow the authors\' reference code (stambient 0.1.4) and its defaults, because the package could not be installed in this environment',HERE],
-  ['Background bins','out-of-mask DNBs pooled in 50 µm squares',HERE],
-  ['Kernel','exp(-d / λ), truncated at 200 µm; bin-to-cell and cell-to-cell distances between centroids',HERE],
-  ['λ grid','10, 20, 30, 50, 70, 100, 150, 200 and 300 µm',HERE],
-  ['λ selection','lowest area-weighted residual sum of squares on the 50 genes with the most out-of-mask counts per DNB; 300 µm (top of the grid) on all four chips',HERE],
-  ['Per-gene leakage coefficient (α)','non-negative, zero-intercept least squares of out-of-mask counts on predicted inflow, weighted by bin area',HERE],
-  ['Gate','genes corrected only when the fit R² ≥ 0.01 (table below)',HERE],
-  ['Self-confidence shrinkage','predicted inflow multiplied by 1 / (1 + (s / p90)²), where s is the cell\'s own density of the gene and p90 the 90th percentile of its nonzero densities',HERE],
-  ['Corrected count','max(observed - shrunk predicted inflow, 0); values are not integers',HERE],
-  ['Sensitivity runs','not repeated for these chips',HERE]]},
- {t:'4. Cell QC, normalization and clustering (Scanpy; no Seurat code was run)', rows:[
-  ['rRNA genes','LOC123469324, LOC123469325 and LOC123469326 at the rDNA locus, plus every gene typed rRNA in NCBI Gene (14 genes in the shared set)',HERE],
-  ['Mitochondrial genes','the 37 YC34_* genes (13 protein-coding, 2 rRNA, 22 tRNA)',HERE],
-  ['Cells kept','≥ 50 transcripts and ≥ 20 genes before correction and ≥ 20 transcripts after, counting only transcripts that are neither rRNA nor mitochondrial: 73,056 of 84,687 cells. The 2025 analysis counted all transcripts; with that rule 82,496 cells would pass here',HERE],
-  ['Genes','20,390 genes present on all four chips',HERE],
-  ['Mitochondrial share','mitochondrial genes as a share of the cell\'s transcripts other than rRNA',HERE],
-  ['Normalization','SPARKLE counts scaled to 1,000 per cell using size factors without rRNA and mitochondrial genes, then log1p',HERE],
-  ['Variable genes','2,000, flavor seurat_v3 (the Seurat v3 method as implemented in Scanpy) on rounded SPARKLE counts, batch_key chip',HERE],
-  ['Scaling','zero-centered, clipped at 10, variable genes only',HERE],
-  ['PCA','40 components (seed not set explicitly; Scanpy default 0)',HERE],
-  ['Integration','Harmony (harmonypy 2.1.0 via scanpy.external.pp.harmony_integrate) on all 40 components, batch = chip, max_iter_harmony 20; other settings at harmonypy defaults',HERE],
-  ['Neighbors','20 neighbors on 30 Harmony components, UMAP connectivities, Euclidean distance',HERE],
-  ['UMAP','min_dist 0.35, spread 1.0',HERE],
-  ['Clustering','Leiden, resolution 0.6 (0.4 and 0.8 also computed: 17 and 24 clusters), igraph flavor, 2 iterations, undirected; 24 clusters',HERE]]},
- {t:'5. Markers, confinement and matching to the single-cell clusters', rows:[
-  ['Cluster markers','Wilcoxon rank-sum, tie-corrected, each cluster against all other cells, on log-normalized SPARKLE counts of genes detected in ≥ 20 cells (rRNA and mitochondrial genes excluded); Benjamini-Hochberg',HERE],
-  ['Marker cutoffs','adjusted p < 0.05, log2 fold change ≥ 0.5, detected in ≥ 5% of the cluster; the "before" columns repeat the test on observed counts (p and fold change cutoffs only)',HERE],
-  ['Marker confinement genes','top 3 significant markers per cluster with ≥ 25% detection in the cluster, ≤ 10% elsewhere and log2 fold change ≥ 1.5; a cell outside the cluster counts as expressing them at ≥ 1 observed or ≥ 0.5 corrected transcripts',HERE],
-  ['Matching to single-cell clusters','Pearson correlation of cluster mean profiles over 1,202 genes (top 30 markers per cluster from either dataset, present in both), each gene z-scored across clusters within its dataset',HERE]]},
- {t:'6. Putative cell types', rows:[
-  ['Gene annotation','names, gene type, GO terms and InterPro domains from MyGene.info for 23,891 D. magna genes (23,818 LOC identifiers queried by Entrez ID and 73 by symbol, taxon 35525); 12,926 have a name other than "uncharacterized"',HERE],
-  ['Evidence read for each cluster','top marker genes by name, a panel of 19 marker classes (muscle, neuron, digestive, cuticle, vitellogenin and hemoglobin, germline, cell cycle, ion transport and others), the best-matching cluster of the other dataset, and the cluster\'s position in the sections',HERE],
-  ['Confidence','strong: canonical markers and a matching cluster of the other dataset (r ≥ 0.6) in the expected place; moderate: a coherent marker program, identity plausible; weak: few informative markers; unresolved: no call',HERE],
-  ['Transfer rule','a spatial cluster takes a single-cell cell type only when its best single-cell cluster has r ≥ 0.50 and is ≥ 0.20 above the best cluster of every other class; otherwise the call rests on markers and position',HERE],
-  ['Cell-type scores','for each single-cell cell type, up to 25 markers per cluster (adjusted p < 0.05, detected in ≥ 30% of the cluster and ≤ 10% of other cells, log2 fold change ≥ 2; if fewer than 10 qualify, ≤ 30% elsewhere and log2 fold change ≥ 1); score = log1p(1,000 × marker transcripts / cell size) on SPARKLE counts, z-scored across all cells',HERE],
-  ['Limits','no reference atlas exists for D. magna; labels were not validated by in situ staining; one chip per clone and treatment',HERE]]},
- {t:'7. Display and software', rows:[
-  ['ssDNA images','registered image averaged to 2 µm per pixel, scaled to the 99.9th percentile, cropped to the analyzed region, brightened with gamma 0.55',HERE],
-  ['Out-of-mask map','out-of-mask transcripts of all genes per 25 µm square',HERE],
-  ['Genes in the viewer','19,802 genes detected in at least 3 kept cells',HERE],
-  ['Python','3.13.18',HERE],['Scanpy / AnnData','1.13.0 / 0.13.4',HERE],['NumPy / SciPy / pandas','2.5.3 / 1.18.1 / 3.0.5',HERE],
-  ['harmonypy','2.1.0',HERE],['python-igraph / leidenalg','1.0.0 / 0.12.0',HERE],['scikit-misc (seurat_v3 variable genes)','0.5.3',HERE],
-  ['scikit-image (polygon fill) / h5py / Pillow','0.26.0 / 3.16.0 / 12.3.0',HERE],['umap-learn / pynndescent','0.6.0 / 0.7.0',HERE]]}];
-const CHIP = {head:['Sample','Chip','Total reads','DNB records in raw.gef','SAW cells','Cells kept','λ chosen (µm)','Genes corrected','Transcripts removed from cells','Removed, without rRNA and mito'],
- rows:[['LRV01 Control','Y40356J4','2,320,999,414','150,746,086','19,488','15,720','300','11,115 of 21,812','43.8%','16.8%'],
-       ['LRV01 PFOA','Y40356P4','2,326,338,769','155,956,299','25,066','23,058','300','11,095 of 22,418','47.1%','19.6%'],
-       ['LR2_361 Control','Y40358FC','2,445,629,975','96,427,489','18,359','13,694','300','11,242 of 21,973','47.0%','14.4%'],
-       ['LR2_361 PFOA','Y40356J2','2,658,011,774','215,146,630','21,774','20,584','300','10,800 of 22,215','16.8%','22.0%']],
- note:'Total reads are from the delivery\'s chip.alignment.xls; the other values are from this analysis. On LR2_361 PFOA the rRNA genes did not pass the R² gate, so little rRNA was removed there and the all-gene share is lower.'};
+ {t:"1. Stereo-seq processing (SAW, run by the sequencing provider)", rows:[
+  ["Software","SAW 8.1.1 for the 2025 chips and SAW 8.2.1 for the 2026 chips, saw count",REP],
+  ["Chips and samples","A04337G2 (2025 Sample 2), A04337G5 (2025 Sample 3), Y40356J4 (LRV01 Control), Y40356P4 (LRV01 PFOA), Y40358FC (LR2_361 Control), Y40356J2 (LR2_361 PFOA)",REP],
+  ["Kit and sequencing","2025: Stereo-seq T FF V1.2, PE100_50+100. 2026: Stereo-seq T FF V1.3, PE75_50+100",REP],
+  ["Reference","2025: RefSeq D. magna NIES, GCF_020631705.1, with mitochondrial genes named ATP6, COX1 and similar. 2026: the provider's D. magna SAW reference, RefSeq LOC identifiers with mitochondrial genes named YC34_*, as in the single-cell data. The two gene tables differ; see section 4",GEF],
+  ["Stain and cell segmentation","ssDNA image registered to the chip; SAW cell mask (<SN>_ssDNA_mask.tif)",GEF],
+  ["Cell border expansion","10 pixels, about 5 µm (adjusted.cellbin.gef); these expanded cells are the cell bins analyzed here",GEF],
+  ["Matrix resolution","bin1 DNB grid at 500 nm (raw.gef); cell borders stored as up to 32 points per cell",GEF],
+  ["Other SAW options","not set on the command line, so the defaults of each SAW version apply; the full commands are listed in the 2025 and 2026 explorers",REP]]},
+ {t:"2. Assigning transcripts to cell bins (done for the two earlier explorers, reused here)", rows:[
+  ["Inputs","<SN>.raw.gef (bin1 counts, all genes) and <SN>.adjusted.cellbin.gef (cell borders)",EARLY],
+  ["Cell masks","each border polygon filled at DNB resolution (scikit-image); DNBs covered by two cells go to the nearer centroid",EARLY],
+  ["Region analyzed","bounding box of all cell borders plus 200 µm on each side",EARLY],
+  ["In-mask layer","counts summed per cell bin (\"before\" counts)",EARLY],
+  ["Out-of-mask layer","all other DNBs in the region, used to model leakage",EARLY]]},
+ {t:"3. Leakage correction (SPARKLE, re-implemented; run per chip for the earlier explorers, not run again)", rows:[
+  ["Implementation","written to follow the authors' reference code (stambient 0.1.4) and its defaults, because the package could not be installed in this environment",EARLY],
+  ["Background bins","out-of-mask DNBs pooled in 50 µm squares",EARLY],
+  ["Kernel","exp(-d / λ), truncated at 200 µm; bin-to-cell and cell-to-cell distances between centroids",EARLY],
+  ["λ grid","10, 20, 30, 50, 70, 100, 150, 200 and 300 µm",EARLY],
+  ["λ selection","lowest area-weighted residual sum of squares on the 50 genes with the most out-of-mask counts per DNB: 300 µm on 2025 Sample 2, 200 µm on 2025 Sample 3, 300 µm on LRV01 Control, 300 µm on LRV01 PFOA, 300 µm on LR2_361 Control, 300 µm on LR2_361 PFOA",EARLY],
+  ["Per-gene leakage coefficient (α)","non-negative, zero-intercept least squares of out-of-mask counts on predicted inflow, weighted by bin area",EARLY],
+  ["Gate","genes corrected only when the fit R² ≥ 0.01 (table below)",EARLY],
+  ["Self-confidence shrinkage","predicted inflow multiplied by 1 / (1 + (s / p90)²), where s is the cell's own density of the gene and p90 the 90th percentile of its nonzero densities",EARLY],
+  ["Corrected count","max(observed - shrunk predicted inflow, 0); values are not integers",EARLY],
+  ["Sensitivity runs","done for the 2025 chips only (other bin sizes and radii; see the 2025 explorer)",EARLY]]},
+ {t:"4. Joint cell QC, animals, normalization and clustering of the six chips (Scanpy; no Seurat or Stereopy code was run)", rows:[
+  ["Genes","23,692 genes in the union of the six gene tables; 15,141 are present in all six and 15,139 of these, neither rRNA nor mitochondrial, are used for size factors, variable genes, clustering and markers. Genes outside the shared set keep their counts and read as zero on chips whose reference lacks them",HERE],
+  ["rRNA genes","LOC123469324, LOC123469325 and LOC123469326 at the rDNA locus (the third is absent from the 2025 reference), plus every gene typed rRNA in NCBI Gene: 36 genes in the union, 2 in the shared set",HERE],
+  ["Mitochondrial genes","50 genes flagged: the 37 YC34_* genes of the 2026 reference and the 13 protein-coding genes named ATP6, ATP8, COX1 to COX3, CYTB and ND1 to ND6 in the 2025 reference. The two name sets were not mapped one to one",HERE],
+  ["Cells kept","≥ 50 transcripts and ≥ 20 genes before correction and ≥ 20 transcripts after, counting only transcripts that are neither rRNA nor mitochondrial: 103,279 of 128,108 cell bins. Counting all transcripts, as the 2025 explorer did, 117,646 would pass",HERE],
+  ["Effect on the 2025 chips","17,290 and 12,933 cells kept, against 20,841 and 14,309 in the 2025 explorer; the 2026 chips keep the same 73,056 cells as the 2026 explorer",HERE],
+  ["Animals","cell-bin centroids marked on a 20 µm grid, grid cells within 320 µm linked (binary dilation and connected components, SciPy), groups of at least 500 cell bins counted as animals and numbered from the largest on each chip: 10 on 2025 Sample 2, 7 on 2025 Sample 3, 6 on LRV01 Control, 7 on LRV01 PFOA, 5 on LR2_361 Control, 6 on LR2_361 PFOA. All SAW cell bins were used, before the quality rule",HERE],
+  ["Cell bins outside the animals","0 on 2025 Sample 2, 470 on 2025 Sample 3, 563 on LRV01 Control, 407 on LRV01 PFOA, 184 on LR2_361 Control, 383 on LR2_361 PFOA. On the four 2026 chips the cell bins assigned to animals number 18,925, 24,659, 18,175 and 21,391, against 18,923, 24,659, 18,175 and 21,391 in the collaborators' DBSCAN assignment. On the 2025 chips neighboring animals touch and are grouped together",HERE],
+  ["Mitochondrial share","mitochondrial genes as a share of the cell's transcripts other than rRNA",HERE],
+  ["Normalization","SPARKLE counts scaled to 1,000 per cell using size factors over the shared genes without rRNA and mitochondrial genes, then log1p",HERE],
+  ["Variable genes","2,000, flavor seurat_v3 (the Seurat v3 method as implemented in Scanpy) on rounded SPARKLE counts, batch_key chip",HERE],
+  ["Scaling","zero-centered, clipped at 10, variable genes only",HERE],
+  ["PCA","40 components (seed not set explicitly; Scanpy default 0)",HERE],
+  ["Integration","Harmony (harmonypy 2.1.0 via scanpy.external.pp.harmony_integrate) on all 40 components, batch = chip (six batches), max_iter_harmony 20; other settings at harmonypy defaults",HERE],
+  ["Neighbors","20 neighbors on 30 Harmony components, UMAP connectivities, Euclidean distance",HERE],
+  ["UMAP","min_dist 0.35, spread 1.0",HERE],
+  ["Clustering","Leiden, resolution 0.6 (0.4 and 0.8 also computed: 17 and 24 clusters), igraph flavor, 2 iterations, undirected; 19 clusters",HERE]]},
+ {t:"5. Markers, confinement and matching to the single-cell clusters", rows:[
+  ["Cluster markers","Wilcoxon rank-sum, tie-corrected, each cluster against all other cells, on log-normalized SPARKLE counts of shared genes detected in ≥ 20 cells (rRNA and mitochondrial genes excluded); Benjamini-Hochberg",HERE],
+  ["Marker cutoffs","adjusted p < 0.05, log2 fold change ≥ 0.5, detected in ≥ 5% of the cluster; the \"before\" columns repeat the test on observed counts (p and fold change cutoffs only)",HERE],
+  ["Marker confinement genes","top 3 significant markers per cluster with ≥ 25% detection in the cluster, ≤ 10% elsewhere and log2 fold change ≥ 1.5; a cell outside the cluster counts as expressing them at ≥ 1 observed or ≥ 0.5 corrected transcripts",HERE],
+  ["Matching to single-cell clusters","Pearson correlation of cluster mean profiles over 1,035 genes (top 30 markers per cluster from either dataset, present in both and in the shared gene set), each gene z-scored across clusters within its dataset",HERE]]},
+ {t:"6. Putative cell types of the joint clusters", rows:[
+  ["Starting point","the 24 clusters of the 2026 four-chip analysis, each labeled there from marker genes, the best-matching single-cell cluster and its position in the sections (see the 2026 explorer)",HERE],
+  ["Label of a joint cluster","the cell type that at least half of its 2026 cells carried in the 2026 analysis; confidence is that of the main 2026 cluster, lowered one step when the share is under 70%",HERE],
+  ["Merged clusters","when no single type reaches half but one class of types holds at least 70%, the cluster takes the single-cell type given by the transfer rule if it is of that class (moderate), otherwise the largest 2026 type (weak)",HERE],
+  ["Transfer rule","a spatial cluster takes a single-cell cell type only when its best single-cell cluster has r ≥ 0.50 and is ≥ 0.20 above the best cluster of every other class; \"Basis\" in the cluster table says whether the rule agrees with the label",HERE],
+  ["Call set by hand","cluster 0 passes the transfer rule for neurons (r 0.59) but was left unresolved: its top markers are detected in at most 22% of its cells against 11% elsewhere, 40% of its 2026 cells came from the unresolved 2026 cluster without markers, and 6% of its cells score highest for neurons",HERE],
+  ["Result","16 of 19 clusters labeled; the others are shown as unresolved with their markers",HERE],
+  ["Cell-type scores","for each single-cell cell type, up to 25 markers per cluster (adjusted p < 0.05, detected in ≥ 30% of the cluster and ≤ 10% of other cells, log2 fold change ≥ 2; if fewer than 10 qualify, ≤ 30% elsewhere and log2 fold change ≥ 1), restricted to the shared gene set; score = log1p(1,000 × marker transcripts / cell size) on SPARKLE counts, z-scored across all cells",HERE],
+  ["Limits","no reference atlas exists for D. magna; labels were not validated by in situ staining; labels rest on the single-cell explorer as it stands, whose cell set is under review; one chip per clone and treatment",HERE]]},
+ {t:"7. Display and software", rows:[
+  ["ssDNA images and out-of-mask maps","taken unchanged from the 2025 and 2026 explorers: registered image at 2 µm per pixel, gamma 0.55; out-of-mask transcripts of all genes per 25 µm square",EARLY],
+  ["Genes in the viewer","20,869 genes detected in at least 3 kept cells, of which 5,798 are missing from the reference of at least one chip",HERE],
+  ["Color range","percentiles of the values on the selected chip (for a gene, of cells with the gene detected); shown in every view and active when cells are colored by a number",HERE],
+  ["Python","3.13.18",HERE],
+  ["Scanpy / AnnData","1.13.0 / 0.13.4",HERE],
+  ["NumPy / SciPy / pandas","2.5.3 / 1.18.1 / 3.0.5",HERE],
+  ["harmonypy","2.1.0",HERE],
+  ["python-igraph / leidenalg","1.0.0 / 0.12.0",HERE],
+  ["scikit-misc (seurat_v3 variable genes)","0.5.3",HERE],
+  ["umap-learn / pynndescent","0.6.0 / 0.7.0",HERE]]}];
+const CHIP = {"head": ["Sample", "Chip", "Total reads", "Transcripts on chip (MID)", "SAW cell bins", "Cells kept", "Animals", "λ chosen (µm)", "Genes corrected", "Transcripts removed from cells", "Removed, without rRNA and mito"], "rows": [["2025 Sample 2", "A04337G2", "4,558,495,016", "33,369,437", "27,053", "17,290", "10", "300", "9,354 of 16,301", "29.2%", "13.8%"], ["2025 Sample 3", "A04337G5", "4,076,974,678", "42,627,497", "16,370", "12,933", "7", "200", "11,202 of 16,589", "30.8%", "19.7%"], ["LRV01 Control", "Y40356J4", "2,320,999,414", "252,671,128", "19,488", "15,720", "6", "300", "11,115 of 21,812", "43.8%", "16.8%"], ["LRV01 PFOA", "Y40356P4", "2,326,338,769", "271,276,576", "25,066", "23,058", "7", "300", "11,095 of 22,418", "47.1%", "19.6%"], ["LR2_361 Control", "Y40358FC", "2,445,629,975", "161,399,763", "18,359", "13,694", "5", "300", "11,242 of 21,973", "47.0%", "14.4%"], ["LR2_361 PFOA", "Y40356J2", "2,658,011,774", "334,812,170", "21,774", "20,584", "6", "300", "10,800 of 22,215", "16.8%", "22.0%"]], "note": "Total reads are from the SAW reports and delivery tables; the other values are from this analysis. On LR2_361 PFOA the rRNA genes did not pass the R² gate, so little rRNA was removed there and the all-gene share is lower. Shares removed on the 2025 chips are over the cells kept here, so they differ slightly from the 2025 explorer."};
 const tbl = (T, numFrom) => '<div class="tbox"><table><thead><tr>' + T.head.map((h, i) => '<th' + (i >= numFrom ? ' class="n"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
   T.rows.map(r => '<tr>' + r.map((v, i) => '<td' + (i >= numFrom ? ' class="n"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div><p class="note">' + esc(T.note) + '</p>';
 const box = document.getElementById('params');

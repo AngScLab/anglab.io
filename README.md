@@ -67,7 +67,7 @@ Two data explorers are served from this repository as plain files. Jekyll copies
 
 | Address | Folder | Content |
 | --- | --- | --- |
-| `/DaphniaSpRNASeq/` | `DaphniaSpRNASeq/` | Daphnia Spatial Explorer 2026 (four Stereo-seq chips) |
+| `/DaphniaSpRNASeq/` | `DaphniaSpRNASeq/` | Daphnia Spatial Explorer, six chips (two 2025 and four 2026 Stereo-seq chips analyzed together) |
 | `/DaphniaSingleCell/` | `DaphniaSingleCell/` | Daphnia Single-Cell Explorer |
 
 Each folder holds one `index.html` and a `data/` folder that the page loads by relative path, so the folders work at the github.io address and at anglab.io without changes. To update an explorer, replace the whole folder. The analysis code is in `khaichung2807/daphniaSpRNASeq`. The site menu does not link to these pages.
