@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daphnia Single-Cell Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE: lab instrument, matching the Zebrafish Spatial Explorer v3.
+   IDEA: two synced UMAP stages with a side card, then the leakage audit and tables.
+   PICTURE: the integrated UMAP, colored by cluster, gene, transcripts or sample.
+   COLOR and TYPE: the explorer's violet accent and orange ramp; Space Grotesk + Inter.
+   LAYOUT: controls on top, stage, then sections that answer one question each. */
+:root{--bg:#F4F4F8;--surface:#FFFFFF;--stage:#FFFFFF;--ink:#16151F;--muted:#5C5A6E;--rule:#DCDBE6;--wash:#ECEBF3;
+  --accent:#4A3A8C;--accent-ink:#FFFFFF;--g0:#9A99A8;--cS:#0E8F86;
+  --s0:#FCE3D2;--s1:#F6B48A;--s2:#EB6834;--s3:#B0431A;--s4:#5E1F06;--zero:#DAD9E2;
+  --display:"Space Grotesk","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121118;--surface:#1B1A24;--stage:#0F0E15;--ink:#ECEBF4;--muted:#A5A3B8;--rule:#33313F;--wash:#252331;
+  --accent:#A99BEA;--accent-ink:#16151F;--g0:#6E6C7C;--cS:#2DB3A8;--s0:#4A1D0B;--s1:#8A3513;--s2:#D95926;--s3:#F2A06F;--s4:#FFE4D0;--zero:#34323F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121118;--surface:#1B1A24;--stage:#0F0E15;--ink:#ECEBF4;--muted:#A5A3B8;--rule:#33313F;--wash:#252331;
+  --accent:#A99BEA;--accent-ink:#16151F;--g0:#6E6C7C;--cS:#2DB3A8;--s0:#4A1D0B;--s1:#8A3513;--s2:#D95926;--s3:#F2A06F;--s4:#FFE4D0;--zero:#34323F;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);overflow-x:clip}
+.wrap{max-width:1500px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:26px}h2{font-size:19px}h3{font-size:14px;font-family:var(--body)}p{margin:0}
+.muted{color:var(--muted)}.num{font-variant-numeric:tabular-nums}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}.top .sub{color:var(--muted);font-size:13px;max-width:100ch}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{font:500 13px var(--body);color:var(--muted);background:transparent;border:0;padding:6px 12px;cursor:pointer;white-space:nowrap;min-height:32px}
+.seg button+button{border-left:1px solid var(--rule)}.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.seg button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.ctl{display:flex;flex-direction:column;gap:4px}.ctl>label,.ctl>.lab{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.genebox{position:relative;width:min(280px,100%)}
+.genebox input{width:100%;font:500 14px var(--body);padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font-style:italic}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;background:var(--surface);border:1px solid var(--rule);border-radius:8px;box-shadow:0 8px 24px rgba(10,8,30,.18);max-height:300px;overflow:auto;padding:4px;width:max(100%,380px)}
+.sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:6px 8px;font:13px var(--body);color:var(--ink);cursor:pointer}
+.sugg button i{font-style:italic;white-space:nowrap}.sugg button span{color:var(--muted);font-size:12px;text-align:right}.sugg button:hover,.sugg button.on{background:var(--wash)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font:12.5px var(--body);color:var(--ink);background:var(--wash);border:1px solid transparent;border-radius:999px;padding:3px 10px;cursor:pointer}.chips button:hover{border-color:var(--accent)}
+.plain{font:500 13px var(--body);color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer}
+input[type=range]{width:110px;accent-color:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 310px;gap:12px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rule);font-size:13px}.panel .ph b{font-weight:600}
+.cv{position:relative;height:min(66vh,640px);min-height:340px;background:var(--stage);touch-action:none;cursor:grab}.cv.drag{cursor:grabbing}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;border-radius:8px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:600 16px/1 var(--body);cursor:pointer}
+.tip{position:absolute;z-index:15;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.4;box-shadow:0 6px 18px rgba(10,8,30,.2);max-width:260px}.tip .k{color:var(--muted)}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.legend{max-height:min(66vh,640px);overflow:auto}
+.lg button{display:grid;grid-template-columns:12px 30px 1fr auto;align-items:center;gap:6px;width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:3px 6px;font:12.5px var(--body);color:var(--ink);cursor:pointer}
+.lg button span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}.lg button:hover{background:var(--wash)}
+.lg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}.lg button[aria-pressed="true"] span{color:inherit}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ramp{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--s0),var(--s1),var(--s2),var(--s3),var(--s4))}.rampl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.gname{font:italic 600 20px var(--display)}.gdesc{font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}.pill{font-size:11.5px;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;color:var(--muted)}.pill.on{border-color:var(--accent);color:var(--accent)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:13px}.kv span:nth-child(odd){color:var(--muted)}
+.bars{display:flex;flex-direction:column;gap:7px}.bar{display:grid;gap:2px;font-size:12px}.bar .bl{display:flex;justify-content:space-between;gap:8px}.bar .bl span:last-child{color:var(--muted);white-space:nowrap}
+.bar .tr{display:flex;flex-direction:column;gap:2px}.bar .tr i{display:block;height:5px;border-radius:0 3px 3px 0;min-width:1px}.bar .tr i.b{background:var(--g0)}.bar .tr i.a{background:var(--s2)}
+.key{display:flex;gap:14px;font-size:11.5px;color:var(--muted)}.key i{display:inline-block;width:14px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.status{font-size:12.5px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font:600 21px/1.2 var(--display);font-variant-numeric:tabular-nums}.tile span{font-size:12px;color:var(--muted)}
+.tbox{overflow-x:auto;background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:720px}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:600 12px var(--body);color:var(--muted);background:var(--surface);vertical-align:bottom}
+th.sort{cursor:pointer}th[aria-sort="descending"]::after{content:" \2193"}th[aria-sort="ascending"]::after{content:" \2191"}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gene{font:italic 12.5px var(--body);color:var(--accent);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule)}
+.clno{font:600 12.5px var(--body);font-variant-numeric:tabular-nums;min-width:34px;padding:2px 6px;border:1px solid var(--rule);border-left-width:4px;border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.clno[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.clchips{display:flex;flex-wrap:wrap;gap:4px}
+.debar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+td.up{color:var(--s3)}td.down{color:#2a78d6}
+section{display:flex;flex-direction:column;gap:10px}
+.note{font-size:13px;color:var(--muted);max-width:100ch}
+.finding{font-size:15px;max-width:100ch;line-height:1.55}
+.box{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13.5px;max-width:110ch}
+.fig{position:relative;height:300px;background:var(--surface);border:1px solid var(--rule);border-radius:10px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.par td:first-child{width:26%;font-weight:500}.par td:last-child.muted{width:22%}.par code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:normal;word-break:break-word}
+#params h3{margin:8px 0 0}
+.conf{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--rule);color:var(--muted);white-space:nowrap}.conf.strong{border-color:var(--cS);color:var(--cS)}.conf.moderate{color:var(--ink)}
+footer{font-size:12.5px;color:var(--muted);border-top:1px solid var(--rule);padding-top:14px;max-width:115ch;display:flex;flex-direction:column;gap:8px}
+textarea.fb{width:100%;height:140px;font:12px ui-monospace,monospace}
+@media (max-width:1100px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.side{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.side .card{flex:1 1 280px}.legend{max-height:340px}.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.cv{height:60vh}h1{font-size:22px}}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Daphnia Single-Cell Explorer</h1>
+      <p class="sub">10x Genomics single-cell RNA-seq of <i>Daphnia magna</i> clones LRV01 and LR2_361, control and PFOA-exposed. Every kept cell on one integrated UMAP, with every detected gene before correction (STARsolo counts) and after ambient RNA removal (CellBender).</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="ctl"><span class="lab">Color cells by</span>
+      <div class="seg" role="group" aria-label="Color cells by" id="seg-mode">
+        <button type="button" data-v="cluster" aria-pressed="false">Cluster</button><button type="button" data-v="ctype" aria-pressed="true">Cell type</button><button type="button" data-v="gene" aria-pressed="false">Gene</button><button type="button" data-v="umi" aria-pressed="false">Transcripts per cell</button><button type="button" data-v="mito" aria-pressed="false">Mitochondrial share</button><button type="button" data-v="sample" aria-pressed="false">Sample</button>
+      </div></div>
+    <div class="ctl"><label for="gene-input">Gene</label>
+      <div class="genebox"><input id="gene-input" type="text" autocomplete="off" spellcheck="false" placeholder="LOC ID or name, e.g. vitellogenin" aria-controls="gene-sugg" aria-expanded="false" role="combobox">
+        <div class="sugg" id="gene-sugg" role="listbox" hidden></div></div></div>
+    <div class="ctl"><span class="lab">Try</span><div class="chips" id="chips"></div></div>
+    <div class="ctl"><span class="lab">Panels</span>
+      <div class="seg" role="group" aria-label="Panels" id="seg-layout">
+        <button type="button" data-v="one" aria-pressed="true">Clusters + color</button><button type="button" data-v="ba" aria-pressed="false">Before vs CellBender</button><button type="button" data-v="trt" aria-pressed="false">Control vs PFOA</button>
+      </div></div>
+    <div class="ctl" id="ctl-counts"><span class="lab">Counts</span>
+      <div class="seg" role="group" aria-label="Counts" id="seg-var"><button type="button" data-v="b" aria-pressed="false">Before</button><button type="button" data-v="a" aria-pressed="true">CellBender</button></div></div>
+    <div class="ctl"><span class="lab">Clone</span>
+      <div class="seg" role="group" aria-label="Clone" id="seg-clone"><button type="button" data-v="-1" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">LRV01</button><button type="button" data-v="1" aria-pressed="false">LR2_361</button></div></div>
+    <div class="ctl" id="ctl-trt"><span class="lab">Treatment</span>
+      <div class="seg" role="group" aria-label="Treatment" id="seg-trt"><button type="button" data-v="-1" aria-pressed="true">Both</button><button type="button" data-v="0" aria-pressed="false">Control</button><button type="button" data-v="1" aria-pressed="false">PFOA</button></div></div>
+    <div class="ctl"><label for="pt-size">Point size</label><input type="range" id="pt-size" min="0.5" max="3" step="0.1" value="1"></div>
+    <div class="ctl"><label for="pt-op">Point opacity</label><input type="range" id="pt-op" min="0.15" max="1" step="0.05" value="0.85"></div>
+  </div>
+  <div class="status" id="status" role="status">Loading cells…</div>
+
+  <div class="stage">
+    <div class="panel"><div class="ph"><b id="ph-left">UMAP</b><span class="muted" id="ph-left-sub"></span></div>
+      <div class="cv" id="cv-left"><canvas></canvas><div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit to panel">⤢</button></div></div></div>
+    <div class="panel"><div class="ph"><b id="ph-right">UMAP</b><span class="muted" id="ph-right-sub"></span></div>
+      <div class="cv" id="cv-right"><canvas></canvas><div class="zoom"><button type="button" data-z="in" aria-label="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit" aria-label="Fit to panel">⤢</button></div></div></div>
+    <div class="side">
+      <div class="card" id="card-gene" hidden></div>
+      <div class="card" id="card-key" hidden></div>
+      <div class="card legend" id="card-legend"></div>
+    </div>
+  </div>
+
+  <section aria-labelledby="h-sum"><h2 id="h-sum">This dataset at a glance</h2><div class="tiles" id="tiles"></div></section>
+
+  <section aria-labelledby="h-leak">
+    <h2 id="h-leak">Is there RNA leakage?</h2>
+    <p class="finding" id="leak-finding"></p>
+    <div class="tbox"><table id="t-amb"></table></div>
+    <div class="two">
+      <div><h3>Barcode rank: transcripts per barcode</h3><p class="note">Each line is one sample's barcodes ranked by transcripts (log scales). The dot marks the last cell STARsolo called. Everything to its right is droplets without a cell, and their transcripts are the ambient pool.</p><div class="fig" id="fig-knee"><svg role="img" aria-label="Barcode rank plot"></svg></div></div>
+      <div><h3>What the ambient pool is made of</h3><p class="note">CellBender's estimate of the ambient profile, averaged over the four samples. "Removed" is the share of the gene's transcripts in kept cells that CellBender assigned to background. "Highest in" is the cluster with the highest mean corrected expression.</p><div class="tbox" style="max-height:300px;overflow:auto"><table id="t-ambtop" style="min-width:520px"></table></div></div>
+    </div>
+    <h3>Are marker transcripts where they belong?</h3>
+    <p class="note">For each cluster, three genes that are strongly specific to it (detected in at least 40% of its cells and at most 10% of other cells, mitochondrial genes excluded). "In source" is the share of those genes' transcripts found in the cluster's own cells. "Other cells with the markers" is the share of cells outside the cluster carrying at least one of their transcripts. Part of that off-target signal is genuine expression in related cells, so it is not all leakage.</p>
+    <div class="tbox"><table id="t-conf"></table></div>
+    <div class="box" id="stereo-box"></div>
+  </section>
+
+  <section aria-labelledby="h-de">
+    <h2 id="h-de">Differential expression</h2>
+    <div class="debar">
+      <div class="seg" role="group" aria-label="Table shown" id="seg-de"><button type="button" data-v="markers" aria-pressed="true">Markers of a cluster</button><button type="button" data-v="gene" aria-pressed="false">Selected gene across clusters</button><button type="button" data-v="pfoa" aria-pressed="false">PFOA vs Control</button></div>
+      <button type="button" class="plain" id="de-copy">Copy table</button>
+    </div>
+    <div class="clchips" id="de-chips"></div>
+    <p class="note" id="de-head"></p>
+    <div class="tbox"><table id="t-de"></table></div>
+    <textarea class="fb" id="de-fallback" hidden readonly aria-label="Table as tab-separated text"></textarea>
+  </section>
+
+  <section aria-labelledby="h-ct">
+    <h2 id="h-ct">Cell types and clusters</h2>
+    <p class="finding" id="ct-finding"></p>
+    <h3>Cell types</h3>
+    <div class="tbox"><table id="t-ct" style="min-width:900px"></table></div>
+    <h3 style="margin-top:14px">All 27 clusters, with the evidence for each call</h3>
+    <div class="tbox"><table id="t-ctcl" style="min-width:1250px"></table></div>
+    <p class="note" id="ct-note"></p>
+  </section>
+
+  <section aria-labelledby="h-cl">
+    <h2 id="h-cl">Cluster composition and counts</h2>
+    <p class="note">Leiden clusters of the integrated, CellBender-corrected data. The marker-based label lists the most specific annotated marker genes; the putative cell type is in the section above. "PFOA / Control" is the ratio of the cluster's share of cells in the PFOA sample to its share in the control sample of the same clone; with one sample per condition and clone, these ratios have no replicate-based error and also reflect dissociation and capture. Click a column header to sort, or a cluster number to highlight it on the maps.</p>
+    <div class="tbox"><table id="t-cl" style="min-width:1100px"></table></div>
+  </section>
+
+  <section aria-labelledby="h-par">
+    <h2 id="h-par">Methods and parameters</h2>
+    <p class="note">Every setting used from raw reads to the tables above, with where each value was read. Steps 1 and 2 were run by the sequencing pipeline and are taken from its logs and saved run arguments; steps 3 to 5 were run for this viewer. The downstream analysis used Scanpy, not Seurat; the only Seurat element is the Seurat v3 variable-gene method, and a table below maps each step to its nearest Seurat function.</p>
+    <div><button type="button" class="plain" id="par-copy">Copy all parameters</button></div>
+    <textarea class="fb" id="par-fallback" hidden readonly aria-label="Parameters as tab-separated text"></textarea>
+    <div id="params" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = (x, d) => (x === null || x === undefined || Number.isNaN(x)) ? 'n/a' : Number(x).toLocaleString('en-US', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL = ['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac','#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#7f7f7f','#bcbd22','#17becf','#5254a3','#8ca252','#bd9e39','#ad494a','#a55194','#3182bd','#e6550d'];
+const SCOL = ['#2a78d6','#eb6834','#1baf7a','#c2448a'];
+const SNAME = ['LRV01 Control','LRV01 PFOA','LR2_361 Control','LR2_361 PFOA'];
+const TCOL = ['#7b3294','#c2a5cf','#9970ab','#e7298a','#f1b6da','#fdae61','#1b7837','#5aae61','#a6dba0','#35978f','#80cdc1','#bf812d','#e6ab02','#d73027','#f46d43','#8c510a','#1f78b4','#253494','#00bcd4','#6baed6','#b9b8c4'];
+let CT = null;
+const CB_BARCODES = [11907, 16110, 13900, 18190];
+const CHIPS = [['LOC116915462','cuticle protein 65Ag1'],['LOC116924492','collagen (C4)'],['LOC116926384','mucin-3A'],['LOC116917901','vitellogenin'],['LOC116932394','globin C'],['LOC116925681','trypsin-1'],['LOC116918745','Na+/K+-ATPase'],['LOC116927378','nanos'],['LOC116916253','NOX5'],['YC34_gr02','mt rRNA'],['LOC123469326','LSU rRNA']];
+let META, G, N = 0, X, Y, CL, SM, NB, NA, MT, MTC, BOUNDS, GRID, NCL;
+const S = {mode:'ctype', isoT:-1, layout:'one', variant:'a', clone:-1, trt:-1, iso:-1, size:1, op:0.85, deView:'markers', deCl:0, pfGrp:'all', sort:{}};
+let GENE = null; const CHUNKS = new Map(); const css = {}; let ramp = [];
+const status = t => { $('status').textContent = t || ''; $('status').hidden = !t; };
+function readCss(){ const cs = getComputedStyle(document.documentElement); ['stage','zero','ink','muted','rule','g0','s0','s1','s2','s3','s4','surface'].forEach(k => css[k] = cs.getPropertyValue('--' + k).trim()); }
+function hex(h){ h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); }
+function buildRamp(){ const st = ['s0','s1','s2','s3','s4'].map(k => hex(css[k])); ramp = [];
+  for (let i = 0; i < 20; i++){ const t = i/19*4, j = Math.min(3, Math.floor(t)), f = t-j, a = st[j], b = st[j+1]; ramp.push('rgb(' + a.map((v,q) => Math.round(v + (b[q]-v)*f)).join(',') + ')'); } }
+
+/* ---------- loading ---------- */
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+function inflate(buf){ const u = new Uint8Array(buf);
+  if (u.length > 2 && u[0] === 0x1f && u[1] === 0x8b){
+    if (typeof DecompressionStream === 'undefined') return Promise.reject(new Error('This browser cannot unpack the gene data; please use a current Chrome, Edge, Safari or Firefox.'));
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); }
+  return Promise.resolve(buf); }
+function loadChunk(ci){ if (CHUNKS.has(ci)) return Promise.resolve(CHUNKS.get(ci));
+  return fetch('data/' + G.files[ci]).then(r => { if (!r.ok) throw new Error('chunk ' + r.status); return r.text(); }).then(t => { const bin = atob(t.trim()), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }).then(inflate).then(b => {
+    const u = new Uint8Array(b); if (CHUNKS.size > 10) CHUNKS.delete(CHUNKS.keys().next().value); CHUNKS.set(ci, u); return u; }); }
+function decode(u, off, n){ let p = off; const rv = () => { let v = 0, m = 1, c; do { c = u[p++]; v += (c & 127) * m; m *= 128; } while (c & 128); return v; };
+  const idx = new Uint32Array(n), b = new Float64Array(n), rm = new Float64Array(n); let last = -1;
+  for (let i = 0; i < n; i++){ last += rv() + 1; idx[i] = last; } for (let i = 0; i < n; i++) b[i] = rv(); for (let i = 0; i < n; i++) rm[i] = rv();
+  return {idx, b, rm}; }
+function loadGene(name){
+  const gi = G.pos[name]; if (gi === undefined){ status('“' + name + '” is detected in fewer than 3 cells, so it is not in the viewer.'); return Promise.resolve(null); }
+  status('Loading ' + name + '…');
+  return loadChunk(G.chunk[gi]).then(u => {
+    const d = decode(u, G.off[gi], G.n[gi]); const cb = new Float32Array(N), ca = new Float32Array(N), vb = new Float32Array(N), va = new Float32Array(N); const nz = [];
+    for (let i = 0; i < d.idx.length; i++){ const c = d.idx[i], b = d.b[i], a = b - d.rm[i]; cb[c] = b; ca[c] = a; vb[c] = Math.log1p(1e4*b/Math.max(NB[c],1)); nz.push(vb[c]); if (a > 0){ va[c] = Math.log1p(1e4*a/Math.max(NA[c],1)); nz.push(va[c]); } }
+    nz.sort((p,q) => p-q); const vmax = nz.length ? nz[Math.min(nz.length-1, Math.floor(nz.length*0.995))] : 1;
+    GENE = {name, gi, cb, ca, vb, va, vmax: vmax || 1}; GENE.stats = geneStats(GENE); status(''); return GENE; }); }
+function geneStats(g){ // per cluster: mean log-norm before/after, detection; per cluster x sample: summed counts for pseudobulk
+  const K = NCL, mb = new Float64Array(K), ma = new Float64Array(K), db = new Float64Array(K), da = new Float64Array(K), n = new Float64Array(K);
+  const sg = new Float64Array((K+1)*4), st = new Float64Array((K+1)*4);
+  for (let i = 0; i < N; i++){ const c = CL[i]; n[c]++; mb[c] += g.vb[i]; ma[c] += g.va[i]; if (g.cb[i] > 0) db[c]++; if (g.ca[i] > 0) da[c]++;
+    sg[c*4+SM[i]] += g.ca[i]; st[c*4+SM[i]] += NA[i]; sg[K*4+SM[i]] += g.ca[i]; st[K*4+SM[i]] += NA[i]; }
+  const lr = (c, clone) => { const ic = c*4 + clone*2, cc = 1e6*sg[ic]/Math.max(st[ic],1), pp = 1e6*sg[ic+1]/Math.max(st[ic+1],1); return Math.log2((pp+10)/(cc+10)); };
+  const rows = []; for (let c = 0; c < K; c++) rows.push({c, n:n[c], mb:mb[c]/Math.max(n[c],1), ma:ma[c]/Math.max(n[c],1), db:db[c]/Math.max(n[c],1), da:da[c]/Math.max(n[c],1), l1:lr(c,0), l2:lr(c,1)});
+  return {rows, all:{l1:lr(K,0), l2:lr(K,1)}}; }
+
+Promise.all([getJSON('data/meta.json'), getJSON('data/cells.json'), getJSON('data/genes.json')]).then(([m, c, g]) => {
+  META = m; G = g; N = c.x.length; NCL = m.clusters.length;
+  X = Float32Array.from(c.x); Y = Float32Array.from(c.y); CL = Uint8Array.from(c.cl); CT = Uint8Array.from(META.clusters.map(k => k.ct)); SM = Uint8Array.from(c.s); NB = Float32Array.from(c.nb); NA = Float32Array.from(c.na); MT = Float32Array.from(c.mt); MTC = Float32Array.from(c.mtc);
+  G.pos = {}; G.names.forEach((x,i) => G.pos[x] = i); G.lower = G.names.map((x,i) => (x + ' ' + (G.desc[x] || '')).toLowerCase());
+  let b = [Infinity,-Infinity,Infinity,-Infinity]; for (let i = 0; i < N; i++){ b[0] = Math.min(b[0],X[i]); b[1] = Math.max(b[1],X[i]); b[2] = Math.min(b[2],Y[i]); b[3] = Math.max(b[3],Y[i]); }
+  const px = (b[1]-b[0])*0.04, py = (b[3]-b[2])*0.04; BOUNDS = [b[0]-px, b[1]+px, b[2]-py, b[3]+py];
+  buildGrid(); setup(); status('');
+}).catch(e => status('Could not load the data: ' + e.message));
+
+/* ---------- spatial index for hover ---------- */
+function buildGrid(){ const nx = 160, ny = 160, cells = Array.from({length: nx*ny}, () => []);
+  for (let i = 0; i < N; i++){ const gx = Math.min(nx-1, Math.floor((X[i]-BOUNDS[0])/(BOUNDS[1]-BOUNDS[0])*nx)), gy = Math.min(ny-1, Math.floor((Y[i]-BOUNDS[2])/(BOUNDS[3]-BOUNDS[2])*ny)); cells[gy*nx+gx].push(i); }
+  GRID = {nx, ny, cells}; }
+
+/* ---------- views ---------- */
+const TF = {k:1, x:0, y:0, k0:1};
+function View(el, side){ this.el = el; this.side = side; this.cv = el.querySelector('canvas'); this.ctx = this.cv.getContext('2d'); }
+let VL, VR;
+function fit(){ const r = VL.el.getBoundingClientRect(); const k = Math.min(r.width/(BOUNDS[1]-BOUNDS[0]), r.height/(BOUNDS[3]-BOUNDS[2]));
+  TF.k = k; TF.k0 = k; TF.x = (r.width - (BOUNDS[0]+BOUNDS[1])*k)/2; TF.y = (r.height + (BOUNDS[2]+BOUNDS[3])*k)/2; }
+const toScr = (x, y) => [TF.x + x*TF.k, TF.y - y*TF.k];
+const toData = (sx, sy) => [(sx - TF.x)/TF.k, (TF.y - sy)/TF.k];
+function panelSpec(v){ // what a panel shows
+  const L = S.layout; let mode = S.mode, variant = S.variant, trt = S.trt;
+  if (L === 'one' && v.side === 'L') mode = 'cluster';
+  if (L === 'ba') variant = v.side === 'L' ? 'b' : 'a';
+  if (L === 'trt') trt = v.side === 'L' ? 0 : 1;
+  if (mode === 'gene' && !GENE) mode = 'cluster';
+  return {mode, variant, trt}; }
+function active(i, sp){ const s = SM[i]; if (S.clone >= 0 && (s >> 1) !== S.clone) return false; if (sp.trt >= 0 && (s & 1) !== sp.trt) return false; return true; }
+function cellVal(i, sp){
+  if (sp.mode === 'gene') return (sp.variant === 'b' ? GENE.vb[i] : GENE.va[i]) / GENE.vmax;
+  if (sp.mode === 'umi'){ const v = sp.variant === 'b' ? NB[i] : NA[i]; return (Math.log10(Math.max(v,1)) - 3.6)/(5.6 - 3.6); }
+  if (sp.mode === 'mito') return (sp.variant === 'b' ? MT[i] : MTC[i]) / 25;
+  return 0; }
+function draw(v){
+  if (!N) return; const r = v.el.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(r.width), h = Math.round(r.height);
+  if (v.cv.width !== w*dpr || v.cv.height !== h*dpr){ v.cv.width = w*dpr; v.cv.height = h*dpr; }
+  const ctx = v.ctx, sp = panelSpec(v); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.globalAlpha = 1; ctx.fillStyle = css.stage; ctx.fillRect(0,0,w,h);
+  const rad = S.size * Math.max(1.1, Math.min(7, 1.25*Math.sqrt(TF.k/TF.k0)));
+  const layers = new Map(), dim = [], put = (col, i) => { let a = layers.get(col); if (!a){ a = []; layers.set(col, a); } a.push(i); };
+  for (let i = 0; i < N; i++){
+    if (!active(i, sp)){ continue; }
+    if (S.iso >= 0 && CL[i] !== S.iso && sp.mode === 'cluster'){ dim.push(i); continue; }
+    if (S.isoT >= 0 && CT[CL[i]] !== S.isoT && sp.mode === 'ctype'){ dim.push(i); continue; }
+    if (sp.mode === 'cluster') put(PAL[CL[i] % PAL.length], i);
+    else if (sp.mode === 'ctype') put(TCOL[CT[CL[i]]], i);
+    else if (sp.mode === 'sample') put(SCOL[SM[i]], i);
+    else { const t = cellVal(i, sp); if (!(t > 0)) dim.push(i); else put(ramp[Math.max(0, Math.min(19, Math.floor(t*20)))], i); } }
+  const dot = (list, col, alpha) => { ctx.globalAlpha = alpha; ctx.fillStyle = col; ctx.beginPath();
+    for (const i of list){ const sx = TF.x + X[i]*TF.k, sy = TF.y - Y[i]*TF.k; if (sx < -5 || sy < -5 || sx > w+5 || sy > h+5) continue; ctx.moveTo(sx + rad, sy); ctx.arc(sx, sy, rad, 0, 6.2832); } ctx.fill(); };
+  dot(dim, css.zero, Math.min(1, S.op + 0.1));
+  const keys = sp.mode === 'gene' || sp.mode === 'umi' || sp.mode === 'mito' ? ramp.filter(c => layers.has(c)) : Array.from(layers.keys());
+  if (sp.mode === 'cluster' || sp.mode === 'ctype' || sp.mode === 'sample'){ // shuffle draw order by drawing interleaved chunks so no group always sits on top
+    const all = []; layers.forEach((list, col) => list.forEach(i => all.push(i))); all.sort((a,b) => ((a*2654435761)>>>0) - ((b*2654435761)>>>0));
+    const byCol = new Map(); for (const i of all){ const col = sp.mode === 'cluster' ? PAL[CL[i] % PAL.length] : sp.mode === 'ctype' ? TCOL[CT[CL[i]]] : SCOL[SM[i]]; let a = byCol.get(col); if (!a){ a = []; byCol.set(col, a); } a.push(i); }
+    const step = 400; for (let s0 = 0; ; s0 += step){ let any = false; byCol.forEach((list, col) => { if (s0 < list.length){ any = true; dot(list.slice(s0, s0+step), col, S.op); } }); if (!any) break; }
+  } else keys.forEach(col => dot(layers.get(col), col, S.op));
+  ctx.globalAlpha = 1;
+  if (sp.mode === 'cluster' || sp.mode === 'ctype'){ ctx.font = '600 12px Inter, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    META.clusters.forEach(c => { if (sp.mode === 'cluster' ? (S.iso >= 0 && c.id !== S.iso) : (S.isoT >= 0 && c.ct !== S.isoT)) return; const [sx, sy] = toScr(c.u[0], c.u[1]); if (sx < 0 || sy < 0 || sx > w || sy > h) return;
+      ctx.lineWidth = 3; ctx.strokeStyle = css.stage; ctx.strokeText(String(c.id), sx, sy); ctx.fillStyle = css.ink; ctx.fillText(String(c.id), sx, sy); }); } }
+function redraw(){ if (VL){ draw(VL); draw(VR); } }
+function heads(){
+  const name = sp => ({cluster:'Clusters', ctype:'Putative cell types', sample:'Samples', gene: GENE ? GENE.name : 'Gene', umi:'Transcripts per cell', mito:'Mitochondrial share'}[sp.mode]);
+  const vn = x => x === 'b' ? 'before correction' : 'CellBender';
+  [[VL,'left'],[VR,'right']].forEach(([v, s]) => { const sp = panelSpec(v); let t = 'UMAP';
+    if (S.layout === 'ba') t = v.side === 'L' ? 'Before correction' : 'After CellBender';
+    if (S.layout === 'trt') t = v.side === 'L' ? 'Control' : 'PFOA';
+    $('ph-' + s).textContent = t;
+    $('ph-' + s + '-sub').textContent = name(sp) + ((sp.mode === 'gene' || sp.mode === 'umi' || sp.mode === 'mito') && S.layout !== 'ba' ? ', ' + vn(sp.variant) : ''); });
+  $('ctl-counts').hidden = S.layout === 'ba'; $('ctl-trt').hidden = S.layout === 'trt'; }
+
+/* ---------- interaction ---------- */
+function attach(v){
+  let drag = null; const el = v.el;
+  el.addEventListener('wheel', e => { e.preventDefault(); const r = el.getBoundingClientRect(), f = Math.exp(-e.deltaY*0.0015); zoomAt(e.clientX - r.left, e.clientY - r.top, f); }, {passive:false});
+  el.addEventListener('pointerdown', e => { if (e.target.closest('.zoom')) return; drag = {x:e.clientX, y:e.clientY, tx:TF.x, ty:TF.y}; el.setPointerCapture(e.pointerId); el.classList.add('drag'); hideTip(); });
+  el.addEventListener('pointermove', e => { if (drag){ TF.x = drag.tx + e.clientX - drag.x; TF.y = drag.ty + e.clientY - drag.y; redraw(); } else tip(v, e); });
+  el.addEventListener('pointerup', () => { drag = null; el.classList.remove('drag'); });
+  el.addEventListener('pointerleave', hideTip);
+  el.querySelectorAll('.zoom button').forEach(b => b.addEventListener('click', () => { const r = el.getBoundingClientRect(); if (b.dataset.z === 'fit') fit(); else zoomAt(r.width/2, r.height/2, b.dataset.z === 'in' ? 1.5 : 1/1.5); redraw(); })); }
+function zoomAt(sx, sy, f){ const k = Math.max(TF.k0*0.5, Math.min(TF.k0*40, TF.k*f)); f = k/TF.k; TF.x = sx - (sx - TF.x)*f; TF.y = sy - (sy - TF.y)*f; TF.k = k; redraw(); }
+let tipEl = null; function hideTip(){ if (tipEl){ tipEl.remove(); tipEl = null; } }
+function tip(v, e){
+  const r = v.el.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top, [dx, dy] = toData(sx, sy), sp = panelSpec(v);
+  const rad = 8/TF.k, gx0 = Math.floor((dx-rad-BOUNDS[0])/(BOUNDS[1]-BOUNDS[0])*GRID.nx), gx1 = Math.floor((dx+rad-BOUNDS[0])/(BOUNDS[1]-BOUNDS[0])*GRID.nx);
+  const gy0 = Math.floor((dy-rad-BOUNDS[2])/(BOUNDS[3]-BOUNDS[2])*GRID.ny), gy1 = Math.floor((dy+rad-BOUNDS[2])/(BOUNDS[3]-BOUNDS[2])*GRID.ny);
+  let best = -1, bd = rad*rad;
+  for (let gy = Math.max(0,gy0); gy <= Math.min(GRID.ny-1,gy1); gy++) for (let gx = Math.max(0,gx0); gx <= Math.min(GRID.nx-1,gx1); gx++)
+    for (const i of GRID.cells[gy*GRID.nx+gx]){ if (!active(i, sp)) continue; const d = (X[i]-dx)**2 + (Y[i]-dy)**2; if (d < bd){ bd = d; best = i; } }
+  hideTip(); if (best < 0) return;
+  const c = META.clusters[CL[best]]; tipEl = document.createElement('div'); tipEl.className = 'tip';
+  const line = (t, k) => { const s = document.createElement(k ? 'span' : 'b'); if (k) s.className = 'k'; s.textContent = t; tipEl.appendChild(s); tipEl.appendChild(document.createElement('br')); };
+  if (GENE) line(GENE.name + ': ' + fmt(GENE.cb[best]) + ' before / ' + fmt(GENE.ca[best]) + ' after CellBender', false);
+  line('C' + c.id + ' · ' + c.ctName + (c.ct !== 20 ? ' (' + c.conf + ')' : ''), !!GENE); line('Markers: ' + c.label, true); line(SNAME[SM[best]], true);
+  line(fmt(NB[best]) + ' / ' + fmt(NA[best]) + ' transcripts (before / after)', true); line('Mitochondrial share ' + fmt(MT[best],1) + '% before, ' + fmt(MTC[best],1) + '% after', true);
+  v.el.appendChild(tipEl); const tw = tipEl.offsetWidth, th = tipEl.offsetHeight;
+  tipEl.style.left = Math.max(4, Math.min(r.width - tw - 4, sx + 14)) + 'px'; tipEl.style.top = Math.max(4, Math.min(r.height - th - 4, sy + 14)) + 'px'; }
+
+/* ---------- side panel ---------- */
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+function setIso(c){ S.iso = S.iso === c ? -1 : c; renderLegend(); renderTables(); redraw(); }
+function setIsoT(t){ S.isoT = S.isoT === t ? -1 : t; renderLegend(); redraw(); }
+function renderLegend(){
+  const box = $('card-legend'); box.textContent = '';
+  const types = el('div', 'lg'); let cls = '';
+  box.appendChild(el('h3', '', 'Putative cell types (click to highlight)'));
+  META.types.forEach(t => { if (t.cls !== cls){ cls = t.cls; const h = el('div', 'muted', cls); h.style.cssText = 'font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin:6px 6px 2px'; types.appendChild(h); }
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.isoT === t.id ? 'true' : 'false'); b.title = 'Clusters ' + t.clusters.map(k => 'C' + k).join(', ');
+    const sw = el('span', 'sw'); sw.style.background = TCOL[t.id]; b.appendChild(sw); b.appendChild(el('b', 'num', t.clusters.map(k => 'C' + k).join(' '))); b.appendChild(el('span', '', t.name)); b.appendChild(el('span', '', fmt(t.n)));
+    b.style.gridTemplateColumns = '12px minmax(30px,auto) 1fr auto';
+    b.addEventListener('click', () => { if (S.mode !== 'ctype'){ S.mode = 'ctype'; segSet('seg-mode', 'ctype'); refresh(); } setIsoT(t.id); }); types.appendChild(b); });
+  box.appendChild(types);
+  box.appendChild(el('p', 'muted', 'Working calls from marker genes and the match to the 2026 spatial clusters; evidence and confidence are in the Cell types and clusters section.'));
+  box.appendChild(el('h3', '', 'Clusters (click to highlight)'));
+  const lg = el('div', 'lg'); META.clusters.forEach(c => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', S.iso === c.id ? 'true' : 'false');
+    const sw = el('span', 'sw'); sw.style.background = PAL[c.id % PAL.length]; b.appendChild(sw); b.appendChild(el('b', 'num', 'C' + c.id)); b.appendChild(el('span', '', c.ctName === 'Unresolved' ? 'Unresolved: ' + c.label : c.ctName)); b.appendChild(el('span', '', fmt(c.n)));
+    b.addEventListener('click', () => setIso(c.id)); lg.appendChild(b); }); box.appendChild(lg); }
+function renderKey(){
+  const box = $('card-key'), modes = [panelSpec(VL).mode, panelSpec(VR).mode]; box.textContent = '';
+  const cont = modes.find(m => m === 'gene' || m === 'umi' || m === 'mito'), samp = modes.includes('sample');
+  box.hidden = !cont && !samp; if (box.hidden) return;
+  if (samp){ box.appendChild(el('h3', '', 'Samples')); const lg = el('div', 'kv'); SNAME.forEach((s, i) => { const a = el('span'); const sw = el('span', 'sw'); sw.style.background = SCOL[i]; sw.style.marginRight = '6px'; a.appendChild(sw); a.appendChild(document.createTextNode(s)); lg.appendChild(a); lg.appendChild(el('span', 'num', fmt(META.qc[i].kept) + ' cells')); }); box.appendChild(lg); }
+  if (cont){ const t = {gene: (GENE ? GENE.name : '') + ', log1p(transcripts per 10,000)', umi:'Transcripts per cell (log scale)', mito:'Mitochondrial share of transcripts'}[cont];
+    box.appendChild(el('h3', '', t)); box.appendChild(el('div', 'ramp')); const rl = el('div', 'rampl');
+    const lo = {gene:'0', umi:'≤ 4,000', mito:'0%'}[cont], hi = {gene: GENE ? fmt(GENE.vmax,1) + ' (99.5th pct)' : '', umi:'≥ 400,000', mito:'≥ 25%'}[cont];
+    rl.appendChild(el('span', '', lo)); rl.appendChild(el('span', '', hi)); box.appendChild(rl); box.appendChild(el('p', 'muted', 'Grey: zero, or outside the color range.')); } }
+function pfRowsFor(g){ return META.pfoa.filter(r => r.g === g); }
+function renderGeneCard(){
+  const box = $('card-gene'); box.textContent = ''; box.hidden = !GENE; if (!GENE) return;
+  const g = GENE, gi = g.gi, name = g.name, desc = G.desc[name];
+  box.appendChild(el('div', 'gname', name));
+  box.appendChild(el('div', 'gdesc' + (desc ? '' : ' muted'), desc || 'No description in this viewer (uncharacterized, non-coding, or not among the annotated genes).'));
+  if (/^LOC\d+$/.test(name)){ const a = el('a', '', 'NCBI Gene ' + name.slice(3)); a.href = 'https://www.ncbi.nlm.nih.gov/gene/' + name.slice(3); a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
+  const tb = G.tb[gi], ta = G.ta[gi], rows = g.stats.rows, top = rows.slice().sort((p,q) => q.ma - p.ma), pf = pfRowsFor(name);
+  const pills = el('div', 'pills'); pills.appendChild(el('span', 'pill on', 'Highest in C' + top[0].c));
+  pills.appendChild(el('span', 'pill' + (tb && (1-ta/tb) > 0.2 ? ' on' : ''), 'CellBender removed ' + fmt(tb ? 100*(1-ta/tb) : 0, 1) + '%'));
+  if (pf.length) pills.appendChild(el('span', 'pill on', 'PFOA change in both clones: ' + pf.map(r => r.grp === 'all' ? 'all cells' : 'C' + r.grp).join(', ')));
+  box.appendChild(pills);
+  const kv = el('div', 'kv'), row = (k, v) => { kv.appendChild(el('span', '', k)); kv.appendChild(el('span', 'num', v)); };
+  let nb = 0, na = 0; for (let i = 0; i < N; i++){ if (g.cb[i] > 0) nb++; if (g.ca[i] > 0) na++; }
+  row('Transcripts before', fmt(tb)); row('After CellBender', fmt(ta)); row('Cells with ≥1, before', fmt(nb) + ' (' + fmt(100*nb/N,1) + '%)'); row('Cells with ≥1, after', fmt(na) + ' (' + fmt(100*na/N,1) + '%)');
+  row('log2 PFOA / Control, LRV01', fmt(g.stats.all.l1, 2)); row('log2 PFOA / Control, LR2_361', fmt(g.stats.all.l2, 2)); box.appendChild(kv);
+  box.appendChild(el('h3', '', 'Mean expression in the top clusters'));
+  const key = el('div', 'key'); key.innerHTML = '<span><i style="background:var(--g0)"></i>before</span><span><i style="background:var(--s2)"></i>CellBender</span>'; box.appendChild(key);
+  const bars = el('div', 'bars'), mx = Math.max(1e-9, ...top.slice(0,8).map(r => Math.max(r.mb, r.ma)));
+  top.slice(0,8).forEach(r => { const b = el('div', 'bar'), bl = el('div', 'bl'); bl.appendChild(el('span', '', 'C' + r.c + ' ' + META.clusters[r.c].label)); bl.appendChild(el('span', 'num', fmt(r.mb,2) + ' / ' + fmt(r.ma,2)));
+    const tr = el('div', 'tr'), ib = el('i', 'b'), ia = el('i', 'a'); ib.style.width = (100*r.mb/mx) + '%'; ia.style.width = (100*r.ma/mx) + '%'; tr.appendChild(ib); tr.appendChild(ia); b.appendChild(bl); b.appendChild(tr); bars.appendChild(b); });
+  box.appendChild(bars);
+  box.appendChild(el('p', 'muted', 'Means of log1p(transcripts per 10,000) in each cluster. The PFOA / Control ratios use summed CellBender counts (pseudobulk) within each clone.')); }
+
+/* ---------- gene search ---------- */
+function setupSearch(){
+  const inp = $('gene-input'), sg = $('gene-sugg'); let items = [], on = -1;
+  const close = () => { sg.hidden = true; inp.setAttribute('aria-expanded','false'); on = -1; };
+  const show = () => { const q = inp.value.trim().toLowerCase(); sg.textContent = ''; items = [];
+    if (q.length < 2){ close(); return; }
+    for (let i = 0; i < G.names.length && items.length < 40; i++) if (G.lower[i].includes(q)) items.push(i);
+    items.sort((a,b) => (G.lower[a].startsWith(q) ? 0 : 1) - (G.lower[b].startsWith(q) ? 0 : 1) || G.tb[b] - G.tb[a]);
+    if (!items.length){ sg.appendChild(el('div', 'muted', 'No match among the ' + fmt(G.names.length) + ' genes in the viewer.')); }
+    items.forEach((i, k) => { const b = el('button'); b.type = 'button'; b.setAttribute('role','option'); b.appendChild(el('i', '', G.names[i])); b.appendChild(el('span', '', (G.desc[G.names[i]] || '') + ' · ' + fmt(G.n[i]) + ' cells'));
+      b.addEventListener('mousedown', e => { e.preventDefault(); pick(G.names[i]); }); sg.appendChild(b); });
+    sg.hidden = false; inp.setAttribute('aria-expanded','true'); };
+  inp.addEventListener('input', show); inp.addEventListener('focus', show); inp.addEventListener('blur', () => setTimeout(close, 120));
+  inp.addEventListener('keydown', e => { const bs = sg.querySelectorAll('button'); if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if (!bs.length) return; on = (on + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length; bs.forEach((b,k) => b.classList.toggle('on', k === on)); bs[on].scrollIntoView({block:'nearest'}); }
+    else if (e.key === 'Enter'){ e.preventDefault(); if (on >= 0 && items[on] !== undefined) pick(G.names[items[on]]); else if (items.length) pick(G.names[items[0]]); else if (G.pos[inp.value.trim()] !== undefined) pick(inp.value.trim()); }
+    else if (e.key === 'Escape') close(); });
+  const ch = $('chips'); CHIPS.forEach(([g, t]) => { if (G.pos[g] === undefined) return; const b = el('button', '', t); b.type = 'button'; b.title = g; b.addEventListener('click', () => pick(g)); ch.appendChild(b); }); }
+function pick(name){ $('gene-input').value = name; $('gene-sugg').hidden = true;
+  loadGene(name).then(g => { if (!g) return; if (S.mode !== 'gene'){ S.mode = 'gene'; segSet('seg-mode', 'gene'); } refresh(); if (S.deView === 'gene') renderDE(); }).catch(e => status('Could not load ' + name + ': ' + e.message)); }
+
+/* ---------- controls ---------- */
+function segSet(id, v){ $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(v) ? 'true' : 'false')); }
+function seg(id, fn){ $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { segSet(id, b.dataset.v); fn(b.dataset.v); })); }
+function refresh(){ heads(); renderKey(); renderGeneCard(); redraw(); }
+function setup(){
+  readCss(); buildRamp();
+  VL = new View($('cv-left'), 'L'); VR = new View($('cv-right'), 'R'); attach(VL); attach(VR);
+  seg('seg-mode', v => { if (v === 'gene' && !GENE){ status('Search for a gene or pick one of the suggestions first.'); segSet('seg-mode', S.mode); return; } S.mode = v; refresh(); });
+  seg('seg-layout', v => { S.layout = v; refresh(); });
+  seg('seg-var', v => { S.variant = v; refresh(); });
+  seg('seg-clone', v => { S.clone = +v; redraw(); });
+  seg('seg-trt', v => { S.trt = +v; redraw(); });
+  seg('seg-de', v => { S.deView = v; renderDE(); });
+  $('pt-size').addEventListener('input', e => { S.size = +e.target.value; redraw(); });
+  $('pt-op').addEventListener('input', e => { S.op = +e.target.value; redraw(); });
+  setupSearch(); renderLegend(); renderStatic(); renderTables(); renderDE();
+  const ro = new ResizeObserver(() => { fit(); redraw(); }); ro.observe($('cv-left'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readCss(); buildRamp(); redraw(); drawKnee(); });
+  new MutationObserver(() => { readCss(); buildRamp(); redraw(); drawKnee(); }).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  fit(); refresh(); }
+
+/* ---------- static sections ---------- */
+function range(arr, d, suf){ const v = arr.filter(x => x !== null && x !== undefined); if (!v.length) return 'n/a'; const lo = Math.min(...v), hi = Math.max(...v); return (lo.toFixed(d) === hi.toFixed(d) ? fmt(lo, d) : fmt(lo, d) + ' to ' + fmt(hi, d)) + (suf || ''); }
+function renderStatic(){
+  const A = META.ambient, cells = META.qc.reduce((s, q) => s + q.kept, 0), tb = A.reduce((s, a) => s + a.umi_raw_kept, 0), ta = A.reduce((s, a) => s + a.umi_cb_kept, 0);
+  const t = $('tiles'); t.textContent = '';
+  [[fmt(cells), 'cells kept, 4 samples'], [fmt(G.names.length), 'genes detected in ≥3 cells'], [String(NCL), 'Leiden clusters'], [fmt(tb/1e6,1) + ' M', 'transcripts before correction'], [fmt(ta/1e6,1) + ' M', 'transcripts after CellBender'],
+   [fmt(100*(1-ta/tb),1) + '%', 'removed as ambient RNA'], [range(A.map(a => a.frac_umi_in_cells === null ? null : 100*a.frac_umi_in_cells), 0, '%'), 'of all transcripts in called cells'], [range(A.map(a => a.ambient_mito), 0, '%'), 'of the ambient pool is mitochondrial']]
+    .forEach(x => { const d = el('div', 'tile'); d.appendChild(el('b', '', x[0])); d.appendChild(el('span', '', x[1])); t.appendChild(d); });
+  $('leak-finding').innerHTML = 'Yes, in the single-cell data it is present as ambient RNA. Only <b>' + range(A.map(a => a.frac_umi_in_cells === null ? null : 100*a.frac_umi_in_cells), 0, '%') + '</b> of transcripts fell in barcodes STARsolo called as cells (the three samples with the full matrix); the rest were spread over the other barcodes, of which 3.5 to 3.7 million per sample carried at least one transcript. CellBender\'s ambient profile is <b>' + range(A.map(a => a.ambient_mito), 0, '%') + ' mitochondrial transcripts</b>, consistent with cells that lysed during dissociation or loading. Correction removed <b>' + range(A.map(a => a.pct_removed), 1, '%') + '</b> of transcripts from the kept cells and lowered their mitochondrial share from ' + range(A.map(a => a.mito_raw), 1, '%') + ' to ' + range(A.map(a => a.mito_cb), 1, '%') + '. Cluster-specific markers were barely touched: for every cluster in the table below, more than 99% of its marker transcripts in its own cells were kept. SPARKLE was not run on these data: it estimates local leakage from capture locations outside cell segmentation masks in spatial data, and droplet single-cell data have no such locations.';
+  const ta2 = $('t-amb'); const hd = ['Sample','Cells called','Cells kept','Barcodes with transcripts','Transcripts in called cells','CellBender barcodes','Removed from kept cells','Median per cell, before','Median, after','Mitochondrial share, before','After','Ambient pool, mitochondrial'];
+  ta2.innerHTML = '<thead><tr>' + hd.map((h,i) => '<th' + (i ? ' class="n"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' + A.map((a, i) => '<tr><td>' + esc(SNAME[i]) + '</td>' +
+    [fmt(a.cells_called), fmt(a.cells_kept), a.barcodes_with_umi === null ? 'pending' : fmt(a.barcodes_with_umi), a.frac_umi_in_cells === null ? 'pending' : fmt(100*a.frac_umi_in_cells,1) + '%', fmt(CB_BARCODES[i]), fmt(a.pct_removed,1) + '%', fmt(a.med_raw), fmt(a.med_cb), fmt(a.mito_raw,1) + '%', fmt(a.mito_cb,1) + '%', fmt(a.ambient_mito,1) + '%'].map(x => '<td class="n">' + esc(x) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+  const at = $('t-ambtop'); at.innerHTML = '<thead><tr><th>Gene</th><th>Description</th><th class="n">Share of ambient</th><th class="n">Removed</th><th class="n">Highest in</th></tr></thead><tbody>' +
+    META.ambTop.slice(0, 25).map(r => '<tr><td><button type="button" class="gene" data-g="' + esc(r.gene) + '">' + esc(r.gene) + '</button></td><td>' + esc(G.desc[r.gene] || 'uncharacterized') + '</td><td class="n">' + fmt(r.ambient_pct, 2) + '%</td><td class="n">' + fmt(r.removed_pct, 1) + '%</td><td class="n">C' + esc(r.source) + '</td></tr>').join('') + '</tbody>';
+  const tc = $('t-conf'); tc.innerHTML = '<thead><tr><th>Cluster</th><th>Marker genes</th><th class="n">In source, before</th><th class="n">In source, after</th><th class="n">Kept in source</th><th class="n">Other cells with the markers, before</th><th class="n">After</th></tr></thead><tbody>' +
+    META.conf.map(r => '<tr><td><button type="button" class="clno" data-c="' + esc(r.cluster) + '" style="border-left-color:' + PAL[+r.cluster % PAL.length] + '">C' + esc(r.cluster) + '</button> ' + esc(META.clusters[+r.cluster].label) + '</td><td>' + r.genes.map(g => '<button type="button" class="gene" data-g="' + esc(g) + '" title="' + esc(G.desc[g] || '') + '">' + esc(g) + '</button>').join(' ') + '</td>' +
+      [r.in_before, r.in_after, r.kept_in_source, r.off_before, r.off_after].map(x => '<td class="n">' + fmt(x, 1) + '%</td>').join('') + '</tr>').join('') + '</tbody>';
+  $('stereo-box').innerHTML = '<b>Stereo-seq chips A04337G2 and A04337G5.</b> SPARKLE is meant for these spatial data, but it needs the bin-level expression matrix (GEF) and the cell segmentation mask, and the current BGI delivery in this folder holds only the SAW 8.1.1 HTML reports. Those reports already point to leakage: only 66.8% (A04337G2, 15.56 mm² of tissue) and 51.0% (A04337G5, 6.5 mm²) of unique transcripts were captured under the tissue, so about a third to a half fell outside it. Off-tissue signal mixes lateral diffusion with background capture, and the reports cannot separate the two. A04337G5 has ssDNA staining and cell segmentation (cellbin), so SPARKLE can be run on it once its <i>.raw.gef</i> or <i>.tissue.gef</i> and <i>.cellbin.gef</i> are delivered; A04337G2 has no image or cell mask in the report.';
+  document.body.addEventListener('click', e => { const g = e.target.closest('.gene'); if (g){ pick(g.dataset.g); window.scrollTo({top: 0, behavior: 'smooth'}); return; } const c = e.target.closest('.clno'); if (c && c.dataset.c !== undefined && !c.closest('#de-chips')) setIso(+c.dataset.c); });
+  drawKnee(); const ro2 = new ResizeObserver(drawKnee); ro2.observe($('fig-knee'));
+  $('foot').innerHTML = footer(); }
+function drawKnee(){
+  if (!META) return; const s = $('fig-knee').querySelector('svg'), W = s.clientWidth, H = s.clientHeight; if (!W) return;
+  const m = {l: W < 520 ? 44 : 56, r: 12, t: 14, b: 34}, ks = Object.keys(META.knee); let xmax = 1, ymin = 1, ymax = 10;
+  ks.forEach(k => { const d = META.knee[k]; xmax = Math.max(xmax, d.rank[d.rank.length-1]); ymax = Math.max(ymax, d.umi[0]); });
+  const lx = v => m.l + (W-m.l-m.r)*Math.log10(v)/Math.log10(xmax), ly = v => H - m.b - (H-m.t-m.b)*Math.log10(Math.max(v,ymin))/Math.log10(ymax);
+  let out = ''; const ticks = [1, 10, 100, 1e3, 1e4, 1e5, 1e6].filter(v => v <= ymax), xt = [1, 10, 100, 1e3, 1e4, 1e5, 1e6].filter(v => v <= xmax);
+  const lab = v => v >= 1e6 ? (v/1e6) + 'M' : v >= 1e3 ? (v/1e3) + 'k' : String(v);
+  ticks.forEach(v => { out += '<line x1="' + m.l + '" x2="' + (W-m.r) + '" y1="' + ly(v) + '" y2="' + ly(v) + '" stroke="' + css.rule + '"/><text x="' + (m.l-6) + '" y="' + (ly(v)+4) + '" text-anchor="end" font-size="11" fill="' + css.muted + '">' + lab(v) + '</text>'; });
+  xt.forEach(v => { out += '<text x="' + lx(v) + '" y="' + (H-m.b+16) + '" text-anchor="middle" font-size="11" fill="' + css.muted + '">' + lab(v) + '</text>'; });
+  out += '<text x="' + (m.l + (W-m.l-m.r)/2) + '" y="' + (H-4) + '" text-anchor="middle" font-size="11" fill="' + css.muted + '">Barcode rank</text>';
+  ks.forEach(k => { const d = META.knee[k], si = META.samples.indexOf(k); out += '<polyline fill="none" stroke-width="1.8" stroke="' + SCOL[si] + '" points="' + d.rank.map((r,i) => lx(r).toFixed(1) + ',' + ly(d.umi[i]).toFixed(1)).join(' ') + '"/>';
+    let j = 0; while (j < d.rank.length-1 && d.rank[j+1] <= d.cells) j++; out += '<circle r="4" cx="' + lx(d.rank[j]) + '" cy="' + ly(d.umi[j]) + '" fill="' + SCOL[si] + '"/>'; });
+  ks.forEach((k, n) => { const si = META.samples.indexOf(k); out += '<rect x="' + (W-m.r-130) + '" y="' + (m.t + n*16) + '" width="10" height="3" fill="' + SCOL[si] + '"/><text x="' + (W-m.r-116) + '" y="' + (m.t + n*16 + 5) + '" font-size="11" fill="' + css.ink + '">' + esc(SNAME[si]) + '</text>'; });
+  s.innerHTML = out; }
+
+/* ---------- tables ---------- */
+let DE_ROWS = [], DE_HEAD = [];
+function sortable(table, cols, rows, key, render){
+  const st = S.sort[key] || {k: null, d: -1};
+  if (st.k !== null){ const c = cols[st.k]; rows = rows.slice().sort((a,b) => { const x = c.v(a), y = c.v(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * st.d; }); }
+  table.innerHTML = '<thead><tr>' + cols.map((c,i) => '<th class="sort' + (c.n ? ' n' : '') + '" data-i="' + i + '"' + (st.k === i ? ' aria-sort="' + (st.d > 0 ? 'ascending' : 'descending') + '"' : '') + '>' + esc(c.h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td' + (c.n ? ' class="n' + (c.cls ? ' ' + c.cls(r) : '') + '"' : '') + '>' + c.f(r) + '</td>').join('') + '</tr>').join('') + '</tbody>';
+  table.querySelectorAll('th.sort').forEach(th => th.addEventListener('click', () => { const i = +th.dataset.i; S.sort[key] = {k: i, d: st.k === i ? -st.d : (cols[i].n ? -1 : 1)}; render(); }));
+  return rows; }
+const clBtn = c => '<button type="button" class="clno" data-c="' + c + '" aria-pressed="' + (S.iso === c ? 'true' : 'false') + '" style="border-left-color:' + PAL[c % PAL.length] + '">C' + c + '</button>';
+const gBtn = g => '<button type="button" class="gene" data-g="' + esc(g) + '">' + esc(g) + '</button>';
+const dcls = v => v >= 0.5 ? 'up' : v <= -0.5 ? 'down' : '';
+function renderTables(){
+  const cols = [{h:'Cluster', v:r => r.id, f:r => clBtn(r.id)}, {h:'Putative cell type', v:r => r.ct, f:r => esc(r.ctName)}, {h:'Marker-based label', v:r => r.label, f:r => esc(r.label)}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)}]
+    .concat(SNAME.map((s,i) => ({h:'% of ' + s, n:1, v:r => r.pct[i], f:r => fmt(r.pct[i],1)})))
+    .concat([{h:'PFOA / Control, LRV01', n:1, v:r => r.ratio[0], f:r => fmt(r.ratio[0],2), cls:r => r.ratio[0] >= 1.5 ? 'up' : r.ratio[0] <= 0.67 ? 'down' : ''}, {h:'PFOA / Control, LR2_361', n:1, v:r => r.ratio[1], f:r => fmt(r.ratio[1],2), cls:r => r.ratio[1] >= 1.5 ? 'up' : r.ratio[1] <= 0.67 ? 'down' : ''},
+      {h:'Median transcripts, before', n:1, v:r => r.medB, f:r => fmt(r.medB)}, {h:'Median, after', n:1, v:r => r.medA, f:r => fmt(r.medA)}, {h:'Removed by CellBender', n:1, v:r => 1 - r.umiA/r.umiB, f:r => fmt(100*(1 - r.umiA/r.umiB),1) + '%'}, {h:'Median mitochondrial share, before', n:1, v:r => r.mt, f:r => fmt(r.mt,1) + '%'}]);
+  sortable($('t-cl'), cols, META.clusters, 'cl', renderTables); renderCT(); }
+function renderCT(){
+  const sw = id => '<span style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:' + TCOL[id] + '"></span>';
+  const confTag = c => '<span class="conf ' + (c === 'unresolved' ? '' : c) + '">' + c + '</span>', rank = {strong:3, moderate:2, weak:1, unresolved:0};
+  const lab = META.clusters.filter(c => c.ct !== 20), nl = lab.reduce((a, c) => a + c.n, 0), by = k => lab.filter(c => c.conf === k).length;
+  $('ct-finding').innerHTML = '<b>' + lab.length + ' of ' + NCL + '</b> clusters (' + fmt(100*nl/N, 0) + '% of cells) carry a putative cell type, in ' + META.types.filter(t => t.id !== 20).length + ' cell types: ' + by('strong') + ' strong, ' + by('moderate') + ' moderate and ' + by('weak') + ' weak calls; ' + (NCL - lab.length) + ' clusters stay unresolved. <i>Daphnia magna</i> has no reference cell atlas, so these are working labels from marker genes (RefSeq names, GO terms and domains) and from the match of each cluster to the Stereo-seq clusters of the same four samples, whose position in the animal is known. They are not validated identities.';
+  const tcols = [{h:'Putative cell type', v:r => r.id, f:r => sw(r.id) + esc(r.name)}, {h:'Class', v:r => r.cls, f:r => esc(r.cls)}, {h:'Clusters', v:r => r.clusters[0], f:r => r.clusters.map(k => clBtn(k)).join(' ')},
+    {h:'Confidence', v:r => rank[r.conf[0]], f:r => r.conf.map(confTag).join(' ')}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)}].concat(SNAME.map((x, i) => ({h:'% of ' + x, n:1, v:r => r.pct[i], f:r => fmt(r.pct[i], 1)})));
+  sortable($('t-ct'), tcols, META.types, 'ct', renderCT);
+  const ccols = [{h:'Cluster', v:r => r.id, f:r => clBtn(r.id)}, {h:'Putative cell type', v:r => r.ct, f:r => sw(r.ct) + esc(r.ctName)}, {h:'Class', v:r => r.cls, f:r => esc(r.cls)}, {h:'Confidence', v:r => rank[r.conf], f:r => confTag(r.conf)},
+    {h:'Evidence', v:r => r.ev, f:r => esc(r.ev)}, {h:'Marker-based label', v:r => r.label, f:r => esc(r.label)}, {h:'Best spatial cluster (2026 chips)', v:r => r.sp.r, f:r => 'S' + r.sp.best + ' ' + esc(r.sp.label) + ' (r ' + fmt(r.sp.r, 2) + ')'}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)}];
+  sortable($('t-ctcl'), ccols, META.clusters, 'ctcl', renderCT);
+  $('ct-note').innerHTML = 'Confidence: <b>strong</b>, canonical markers and a matching spatial cluster (r of at least 0.6) in the expected place; <b>moderate</b>, a coherent marker program whose identity is plausible but untested; <b>weak</b>, few informative markers; <b>unresolved</b>, no call. "Best spatial cluster" is the cluster of the Daphnia Spatial Explorer 2026 whose profile correlates best (Pearson r over 1,202 shared marker genes, each standardized across clusters); values under about 0.4 are weak. Three points to keep in mind. No cluster has a muscle program, although muscle is a large spatial cluster, so muscle cells were probably lost in dissociation. The germline and embryo class is 47% of the cells; oocytes, nurse cells and brood-chamber embryos share maternal transcripts and cannot be told apart with confidence here. Cluster 2 occurs only in LRV01 Control and matches the premolt epidermis seen on three of the four chips, so it most likely reflects molt stage, not genotype or treatment.'; }
+function renderDE(){
+  segSet('seg-de', S.deView); const chips = $('de-chips'), head = $('de-head'), t = $('t-de'); chips.textContent = '';
+  if (S.deView === 'markers'){
+    META.clusters.forEach(c => { const b = el('button', 'clno', 'C' + c.id); b.type = 'button'; b.style.borderLeftColor = PAL[c.id % PAL.length]; b.setAttribute('aria-pressed', S.deCl === c.id ? 'true' : 'false'); b.addEventListener('click', () => { S.deCl = c.id; renderDE(); }); chips.appendChild(b); });
+    const c = META.clusters[S.deCl];
+    head.textContent = 'C' + c.id + ' (' + c.ctName + '; markers ' + c.label + '; ' + fmt(c.n) + ' cells): the 30 genes most strongly up-regulated against all other cells (Wilcoxon rank-sum on log-normalized CellBender counts, Benjamini-Hochberg adjusted p below 0.05, log2 fold change of at least 0.5, detected in at least 5% of the cluster). The same test on the counts before correction gives the last two columns.';
+    const cols = [{h:'Gene', v:r => r.g, f:r => gBtn(r.g)}, {h:'Description', v:r => G.desc[r.g] || '', f:r => esc(G.desc[r.g] || 'uncharacterized')}, {h:'% of cluster', n:1, v:r => r.pin, f:r => fmt(100*r.pin,1)}, {h:'% of other cells', n:1, v:r => r.pout, f:r => fmt(100*r.pout,1)},
+      {h:'log2 FC, CellBender', n:1, v:r => r.lfc, f:r => fmt(r.lfc,2)}, {h:'Adjusted p', n:1, v:r => r.p, f:r => r.p === 0 ? '<1e-300' : r.p.toExponential(1)}, {h:'log2 FC, before', n:1, v:r => r.lfcB === null ? -99 : r.lfcB, f:r => r.lfcB === null ? 'n/a' : fmt(r.lfcB,2)}, {h:'Significant before', v:r => r.sigB ? 1 : 0, f:r => r.sigB ? 'yes' : 'no'}];
+    DE_HEAD = cols; DE_ROWS = sortable(t, cols, c.markers, 'mk', renderDE);
+  } else if (S.deView === 'gene'){
+    if (!GENE){ head.textContent = 'Select a gene (search box, chips or any gene name in the tables) to see it across clusters.'; t.innerHTML = ''; DE_ROWS = []; return; }
+    head.textContent = GENE.name + (G.desc[GENE.name] ? ' (' + G.desc[GENE.name] + ')' : '') + ' in every cluster: mean log1p(transcripts per 10,000) and detection before and after CellBender, and the pseudobulk log2 ratio of PFOA to Control within each clone (summed CellBender counts, 10 counts per million added to both). Computed in the page from the loaded counts.';
+    const cols = [{h:'Cluster', v:r => r.c, f:r => clBtn(r.c)}, {h:'Label', v:r => META.clusters[r.c].label, f:r => esc(META.clusters[r.c].label)}, {h:'Cells', n:1, v:r => r.n, f:r => fmt(r.n)},
+      {h:'Mean, before', n:1, v:r => r.mb, f:r => fmt(r.mb,3)}, {h:'Mean, CellBender', n:1, v:r => r.ma, f:r => fmt(r.ma,3)}, {h:'% cells, before', n:1, v:r => r.db, f:r => fmt(100*r.db,1)}, {h:'% cells, CellBender', n:1, v:r => r.da, f:r => fmt(100*r.da,1)},
+      {h:'log2 PFOA / Control, LRV01', n:1, v:r => r.l1, f:r => fmt(r.l1,2), cls:r => dcls(r.l1)}, {h:'log2 PFOA / Control, LR2_361', n:1, v:r => r.l2, f:r => fmt(r.l2,2), cls:r => dcls(r.l2)}];
+    DE_HEAD = cols; DE_ROWS = sortable(t, cols, GENE.stats.rows, 'gx', renderDE);
+  } else {
+    META.pfTested.forEach(g => { const b = el('button', 'clno', g === 'all' ? 'All cells' : 'C' + g); b.type = 'button'; if (g !== 'all') b.style.borderLeftColor = PAL[+g % PAL.length]; b.setAttribute('aria-pressed', S.pfGrp === g ? 'true' : 'false'); b.title = (META.pfCounts[g] || 0) + ' genes'; b.addEventListener('click', () => { S.pfGrp = g; renderDE(); }); chips.appendChild(b); });
+    const rows = META.pfoa.filter(r => r.grp === S.pfGrp), lab = S.pfGrp === 'all' ? 'all cells' : 'C' + S.pfGrp + ' (' + META.clusters[+S.pfGrp].label + ')';
+    head.textContent = 'PFOA vs Control in ' + lab + ': ' + rows.length + ' genes change in the same direction in both clones (pseudobulk log2 ratio of at least 0.5 in absolute value in each clone, and Wilcoxon adjusted p below 0.05 in each clone, on CellBender counts of genes detected in at least 5% of the cells compared). Clusters with fewer than 20 cells in any group were not tested. Each condition is one sample per clone, so the two clones are the only replication; cell-level p values overstate certainty and serve here only to rank genes. Changes in "all cells" also reflect shifts in cluster composition.';
+    const cols = [{h:'Gene', v:r => r.g, f:r => gBtn(r.g)}, {h:'Description', v:r => G.desc[r.g] || '', f:r => esc(G.desc[r.g] || 'uncharacterized')}, {h:'log2 PFOA / Control, LRV01', n:1, v:r => r.l1, f:r => fmt(r.l1,2), cls:r => dcls(r.l1)}, {h:'log2 PFOA / Control, LR2_361', n:1, v:r => r.l2, f:r => fmt(r.l2,2), cls:r => dcls(r.l2)},
+      {h:'Adjusted p, LRV01', n:1, v:r => r.p1, f:r => r.p1 === 0 ? '<1e-300' : r.p1.toExponential(1)}, {h:'Adjusted p, LR2_361', n:1, v:r => r.p2, f:r => r.p2 === 0 ? '<1e-300' : r.p2.toExponential(1)},
+      {h:'% cells LRV01, Control / PFOA', n:1, v:r => r.d[1] - r.d[0], f:r => fmt(100*r.d[0],1) + ' / ' + fmt(100*r.d[1],1)}, {h:'% cells LR2_361, Control / PFOA', n:1, v:r => r.d[3] - r.d[2], f:r => fmt(100*r.d[2],1) + ' / ' + fmt(100*r.d[3],1)}];
+    DE_HEAD = cols; DE_ROWS = sortable(t, cols, rows, 'pf' + S.pfGrp, renderDE); } }
+$('de-copy').addEventListener('click', () => {
+  const strip = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent; };
+  const txt = [DE_HEAD.map(c => c.h).join('\t')].concat(DE_ROWS.map(r => DE_HEAD.map(c => strip(c.f(r))).join('\t'))).join('\n');
+  const fb = $('de-fallback'); const fallback = () => { fb.hidden = false; fb.value = txt; fb.focus(); fb.select(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { status('Table copied as tab-separated text.'); setTimeout(() => status(''), 2500); }, fallback); else fallback(); });
+function footer(){
+  return '<p>Counts are STARsolo gene counts (reads assigned to a single gene). Gene identifiers (LOC numbers and YC34 mitochondrial genes) are those of the RefSeq annotation of <i>Daphnia magna</i> NIES (GCF_020631705.1). Cells are STARsolo\'s calls; CellBender returned 11,907 to 18,190 barcodes per sample, about 4.4 to 4.6 times its expected cell number where reported, with no empty droplets, so its cell calls were not used, but every STARsolo cell was in its output and its corrected counts were. Cells with fewer than 500 detected genes or more than 20% mitochondrial transcripts after correction were removed, and Scrublet doublets were removed per sample, leaving 14,831 cells. Integration: 3,000 variable genes (mitochondrial genes excluded), 50 principal components, Harmony by sample, 20 neighbors on 30 corrected components, Leiden resolution 0.6, UMAP. All settings are listed under Methods and parameters.</p>' +
+    '<p>Gene descriptions are NCBI Gene names from MyGene.info for every named gene, with the earlier KEGG (dmk) descriptions kept for the genes in the tables; other genes link to NCBI Gene. Putative cell types were assigned on 2026-12-07 from marker genes and the match to the 2026 Stereo-seq clusters; they are working calls, not validated identities. Marker-based labels name marker genes and are not cell-type assignments. The raw STARsolo matrix for LRV01 Control is in the part of the Google Drive download that has not finished, so its barcode-level numbers show as pending; its before-correction counts come from the STARsolo filtered matrix, which holds the same values for called cells.</p>' +
+    '<p>Analysis: Ang Lab, Penn State College of Medicine. Sequencing files delivered as starsolo_output (University of Birmingham sequencing service). Built 2026-11-24.</p>'; }
+}
+</script>
+<script>
+{
+'use strict';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LOG = 'STARsolo <sample>.Log.out', ARGS = 'CellBender saved run arguments (checkpoint)', CBLOG = 'CellBender log and output metadata', HERE = 'This analysis (scripts 01 to 04)';
+const GROUPS = [
+ {t:'1. Alignment and counting (STARsolo, run by the sequencing pipeline)', rows:[
+  ['Software','STAR 2.7.10b (genome index in the 2.7.4a format)',LOG],
+  ['Command','STAR --genomeDir star --readFilesIn <R2.fastq.gz> <R1.fastq.gz> --readFilesCommand zcat --runThreadN 12 --soloType CB_UMI_Simple --soloCBwhitelist whitelist.uncompressed.txt --soloUMIlen 12 --soloBarcodeReadLength 0 --soloFeatures Gene --sjdbGTFfile NIES_genomic_genes.gtf --outSAMtype BAM Unsorted --outSAMattrRGline ID:<sample> SM:<sample>',LOG],
+  ['Gene models','NIES_genomic_genes.gtf, supplied at mapping (sjdbGTFfile); gene identifiers match the RefSeq D. magna NIES annotation (GCF_020631705.1); 26,140 features',LOG],
+  ['Read order','cDNA read (R2) first, barcode read (R1) second',LOG],
+  ['soloType','CB_UMI_Simple',LOG],['soloCBwhitelist','whitelist.uncompressed.txt (7,372,800 barcodes)',LOG],
+  ['soloUMIlen','12',LOG],['soloBarcodeReadLength','0 (barcode read length not checked)',LOG],['soloFeatures','Gene',LOG],
+  ['soloCellFilter','CellRanger2.2, 3000 expected cells, 0.99 quantile, 10-fold ratio (STAR default; not set on the command line)',LOG],
+  ['outSAMtype','BAM Unsorted',LOG],['runThreadN','12',LOG],
+  ['Other STARsolo options','not set on the command line, so STAR 2.7.10b defaults apply',LOG]]},
+ {t:'2. Ambient RNA removal (CellBender remove-background, run by the sequencing pipeline)', rows:[
+  ['Software','CellBender 0.3.2',CBLOG],
+  ['Command','cellbender remove-background --cpu-threads 6 --estimator-multiple-cpu --input <sample>_raw_matrix.h5ad --output <sample>.h5',CBLOG],
+  ['Input','STARsolo raw (unfiltered) gene matrix, all barcodes',CBLOG],
+  ['model','full',ARGS],['epochs','150',ARGS],['learning_rate','0.0001 (one-cycle schedule; the recorded rate peaks at 0.001)',ARGS],['constant_learning_rate','false',ARGS],
+  ['z_dim','64',ARGS],['z_hidden_dims','512',ARGS],['training_fraction','0.9 (10% of droplets held out for the test ELBO)',ARGS],['fraction_empties','0.2',ARGS],
+  ['low_count_threshold','5',ARGS],['fpr (target false positive rate)','0.01',ARGS],['estimator','mckp, multi-CPU estimation on',ARGS],
+  ['posterior_batch_size','128',ARGS],['ambient_counts_in_cells_low_limit','0.1 (features with fewer projected ambient counts in cells are skipped)',ARGS],
+  ['expected_cell_count','not set (estimated by CellBender)',ARGS],['total_droplets_included','not set (estimated by CellBender)',ARGS],
+  ['force_cell_umi_prior / force_empty_umi_prior','not set',ARGS],['exclude_features / blacklisted_genes','none',ARGS],
+  ['num_training_tries','1 (learning_rate_retry_mult 0.2)',ARGS],['final_elbo_fail_fraction / epoch_elbo_fail_fraction','not set',ARGS],
+  ['posterior_regularization / prq_alpha / cdf_threshold_q','not set',ARGS],['checkpoint_min','7 minutes',ARGS],['use_cuda','false (CPU, 6 threads)',ARGS],
+  ['Note','Saved arguments were read for LRV01_Control, LRV01_PFOA and LR2_361_PFOA and are identical. The LR2_361_Control checkpoint was not among the delivered files; its output file records the same estimator, target FPR, 150 epochs and 10% test fraction.','']]},
+ {t:'3. Cell selection and quality control', rows:[
+  ['Cells','STARsolo cell calls (CellRanger2.2 filter); all were in the CellBender output',HERE],
+  ['CellBender cell calls','not used: 11,907 to 18,190 barcodes per sample, 4.4 to 4.9 times CellBender\'s own expected cell number, with no empty droplets called',HERE],
+  ['Missing STARsolo barcode lists (LRV01_PFOA, LR2_361_Control)','rebuilt by matching each filtered-matrix column to its raw-matrix column by total count, genes detected and a gene-weighted sum; all columns matched, none ambiguously',HERE],
+  ['Counts used','CellBender corrected counts; STARsolo raw counts kept as the "before" layer',HERE],
+  ['Minimum genes per cell','500 (genes with a CellBender count above 0)',HERE],
+  ['Maximum mitochondrial share','20% of CellBender counts (YC34_gp, YC34_gr and YC34_gt genes)',HERE],
+  ['Cells removed by these filters','292, 422, 741 and 405 (LRV01 Control, LRV01 PFOA, LR2_361 Control, LR2_361 PFOA)',HERE],
+  ['Doublets','Scrublet (scanpy.pp.scrublet) per sample on CellBender counts after the filters above: expected_doublet_rate 0.06, sim_doublet_ratio 2.0, n_prin_comps 30, automatic threshold, exact neighbors, seed 0; 14, 47, 45 and 14 doublets removed (120 in total)',HERE],
+  ['Cells kept','14,831 (LRV01 Control 2,988; LRV01 PFOA 3,892; LR2_361 Control 4,271; LR2_361 PFOA 3,680)',HERE]]},
+ {t:'4. Normalization, integration and clustering (Scanpy; no Seurat code was run)', rows:[
+  ['Normalization','normalize_total to 10,000 per cell, then log1p',HERE],
+  ['Variable genes','3,000, flavor seurat_v3 (the Seurat v3 variance-stabilizing method as implemented in Scanpy) on CellBender counts, batch_key sample, mitochondrial genes excluded',HERE],
+  ['Scaling','zero-centered, clipped at 10, variable genes only',HERE],
+  ['PCA','50 components, seed 0',HERE],
+  ['Integration','Harmony (harmonypy 2.1.0 via scanpy.external.pp.harmony_integrate) on all 50 components, batch = sample, max_iter_harmony 20; theta, lambda, sigma (0.1), cluster number and seed (0) at harmonypy defaults',HERE],
+  ['Neighbors','20 neighbors on 30 Harmony components, UMAP connectivities, Euclidean distance, seed 0',HERE],
+  ['UMAP','min_dist 0.35, spread 1.0, seed 0',HERE],
+  ['Clustering','Leiden, resolution 0.6 (0.4, 0.8 and 1.0 also computed), igraph flavor, 2 iterations, undirected, seed 0; 27 clusters',HERE]]},
+ {t:'5. Differential expression', rows:[
+  ['Cluster markers','Wilcoxon rank-sum, tie-corrected, each cluster against all other cells, on log-normalized CellBender counts of genes detected in at least 20 cells; Benjamini-Hochberg',HERE],
+  ['Marker cutoffs','adjusted p < 0.05, log2 fold change ≥ 0.5, detected in ≥ 5% of the cluster; the "before" columns repeat the test on STARsolo raw counts (p and fold change cutoffs only)',HERE],
+  ['Marker confinement genes','top 3 significant markers per cluster with ≥ 40% detection in the cluster, ≤ 10% elsewhere, log2 fold change ≥ 2, mitochondrial genes excluded',HERE],
+  ['PFOA vs Control','within each clone, for all cells and for each cluster with ≥ 20 cells per group; genes detected in ≥ 5% of the compared cells; Wilcoxon (tie-corrected) on log-normalized CellBender counts',HERE],
+  ['PFOA effect size','pseudobulk log2((CPM PFOA + 10) / (CPM Control + 10)) from summed CellBender counts',HERE],
+  ['Concordant genes','adjusted p < 0.05 in both clones, same direction, |log2 ratio| ≥ 0.5 in both',HERE],
+  ['Ambient profile shown','CellBender ambient_expression averaged over the four samples',HERE]]},
+ {t:'6. Putative cell types', rows:[
+  ['Gene annotation','names, gene type, GO terms and InterPro domains from MyGene.info for 23,891 D. magna genes (NCBI Gene records, taxon 35525); 12,926 have a name other than "uncharacterized"',HERE],
+  ['Evidence read for each cluster','significant markers with log2 fold change ≥ 1, by name; a panel of 19 marker classes (muscle, neuron, digestive, cuticle, vitellogenin and hemoglobin, germline, cell cycle, ion transport and others) scored as the mean z-score of cluster mean expression; the best-matching Stereo-seq cluster of the 2026 chips and its position in the sectioned animals',HERE],
+  ['Match to spatial clusters','Pearson correlation of cluster mean profiles over 1,202 genes (top 30 markers per cluster from either dataset, present in both), each gene z-scored across clusters within its dataset',HERE],
+  ['Confidence','strong: canonical markers and a matching spatial cluster (r ≥ 0.6) in the expected place; moderate: a coherent marker program, identity plausible; weak: few informative markers; unresolved: no call',HERE],
+  ['Limits','no reference cell atlas exists for D. magna; labels were not validated by in situ staining; clustering was not changed',HERE]]},
+ {t:'7. Software', rows:[
+  ['Python','3.13.18',HERE],['Scanpy','1.13.0',HERE],['AnnData','0.13.4',HERE],['NumPy / SciPy / pandas','2.5.3 / 1.18.1 / 3.0.5',HERE],
+  ['harmonypy','2.1.0',HERE],['python-igraph / leidenalg','1.0.0 / 0.12.0',HERE],['scikit-misc (seurat_v3 variable genes)','0.5.3',HERE],
+  ['umap-learn / pynndescent','0.6.0 / 0.7.0',HERE],['h5py','3.16.0',HERE],['Gene descriptions','NCBI Gene names from MyGene.info for all named genes; KEGG gene list for D. magna NIES (dmk) for the genes in the tables',HERE]]}];
+const CB = {head:['Sample','Expected cells (CellBender estimate)','Barcodes analyzed','Empty droplets used','Count prior, cells','Count prior, empties','Barcodes excluded below','Features analyzed','Barcodes returned','Counts removed','Convergence indicator'],
+ rows:[['LRV01 Control','2,610','11,907','78,075','14,690','3,983','1,991','13,830','11,907','24.4%','0.603'],
+       ['LRV01 PFOA','3,555','16,110','n/a','n/a','n/a','n/a','13,766','16,110','26.3%','0.933'],
+       ['LR2_361 Control','3,156','13,900','n/a','n/a','n/a','n/a','13,123','13,900','29.8%','0.676'],
+       ['LR2_361 PFOA','3,677','18,191','111,733','11,175','3,604','1,802','13,591','18,190','30.9%*','n/a']],
+ note:'From each sample\'s CellBender log, metrics file and output file. Expected cells for LR2_361 PFOA is the number of probable cell barcodes in its log. n/a: the log or metrics file holding that value was not among the delivered files. *Computed here from the raw and corrected counts because the metrics file is missing; the same calculation reproduces the reported values for LRV01 PFOA (26.3%) and LR2_361 Control (29.8%).'};
+const SEU = {head:['Step here (Scanpy)','Closest Seurat call','Note'],
+ rows:[['normalize_total 1e4, log1p','NormalizeData(normalization.method = "LogNormalize", scale.factor = 10000)',''],
+  ['highly_variable_genes flavor seurat_v3, 3,000, batch_key sample','FindVariableFeatures(selection.method = "vst", nfeatures = 3000) per sample, then SelectIntegrationFeatures(nfeatures = 3000)','Scanpy ranks genes by their median rank across samples, so the two gene lists overlap but are not identical.'],
+  ['scale, max_value 10','ScaleData(features = VariableFeatures(obj))','Its scale.max default is also 10.'],
+  ['pca, 50 components','RunPCA(npcs = 50)',''],
+  ['Harmony by sample','harmony::RunHarmony(group.by.vars = "sample")',''],
+  ['neighbors 20 on 30 Harmony components','FindNeighbors(reduction = "harmony", dims = 1:30, k.param = 20)','Seurat clusters on a shared-nearest-neighbor graph; Scanpy uses UMAP connectivities.'],
+  ['leiden resolution 0.6','FindClusters(resolution = 0.6, algorithm = 4)',''],
+  ['umap min_dist 0.35','RunUMAP(reduction = "harmony", dims = 1:30, n.neighbors = 20, min.dist = 0.35)',''],
+  ['rank_genes_groups wilcoxon','FindAllMarkers(test.use = "wilcox", only.pos = TRUE, min.pct = 0.05, logfc.threshold = 0.5)','The two packages compute log fold change differently.']]};
+
+const box = document.getElementById('params');
+let html = '';
+GROUPS.forEach((g, gi) => {
+  html += '<h3>' + esc(g.t) + '</h3><div class="tbox"><table class="par"><thead><tr><th>Parameter</th><th>Value</th><th>Source</th></tr></thead><tbody>' +
+    g.rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="muted">' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div>';
+  if (gi === 3) html += '<h3>For readers who use Seurat</h3><p class="note">No Seurat code was run. The table maps each Scanpy step to the nearest Seurat function with the same settings; a rerun in Seurat would give similar but not identical clusters.</p><div class="tbox"><table class="par"><thead><tr>' + SEU.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    SEU.rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td><code>' + esc(r[1]) + '</code></td><td class="muted">' + esc(r[2]) + '</td></tr>').join('') + '</tbody></table></div>';
+  if (gi === 1) html += '<h3>CellBender values per sample</h3><div class="tbox"><table><thead><tr>' + CB.head.map((h, i) => '<th' + (i ? ' class="n"' : '') + '>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    CB.rows.map(r => '<tr>' + r.map((v, i) => '<td' + (i ? ' class="n"' : '') + '>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div><p class="note">' + esc(CB.note) + '</p>';
+});
+box.innerHTML = html;
+document.getElementById('par-copy').addEventListener('click', () => {
+  const lines = [];
+  GROUPS.forEach((g, gi) => { lines.push(g.t); g.rows.forEach(r => lines.push(r.join('\t'))); lines.push('');
+    if (gi === 3){ lines.push('Closest Seurat calls (no Seurat code was run)'); lines.push(SEU.head.join('\t')); SEU.rows.forEach(r => lines.push(r.join('\t'))); lines.push(''); }
+    if (gi === 1){ lines.push('CellBender values per sample'); lines.push(CB.head.join('\t')); CB.rows.forEach(r => lines.push(r.join('\t'))); lines.push(CB.note, ''); } });
+  const txt = lines.join('\n'), fb = document.getElementById('par-fallback');
+  const fallback = () => { fb.hidden = false; fb.value = txt; fb.focus(); fb.select(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { document.getElementById('par-copy').textContent = 'Copied'; setTimeout(() => document.getElementById('par-copy').textContent = 'Copy all parameters', 2000); }, fallback); else fallback();
+});
+}
+</script>
+</body></html>
